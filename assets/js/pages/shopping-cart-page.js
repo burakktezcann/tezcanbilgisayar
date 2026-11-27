@@ -36,7 +36,7 @@ async function loadCartProducts() {
     ...(catalogResult.status === 'fulfilled' ? catalogResult.value?.products || [] : []),
     ...(builderResult.status === 'fulfilled' ? builderResult.value?.products || [] : [])
   ].map(row => normalizeCartProduct(row));
-  const productsById = new Map(bundled.map(product => [product.id, product]));
+  const productsById = new Map(bundled.map(product => [String(product.id), product]));
   const productsBySlug = new Map(bundled.filter(product => product.slug).map(product => [product.slug, product]));
 
   const config = window.SUPABASE_CONFIG || {};
@@ -49,7 +49,7 @@ async function loadCartProducts() {
       if (!error) (data || []).forEach(row => {
         const live = normalizeCartProduct(row, 'db');
         const bundledRow = productsBySlug.get(live.slug);
-        productsById.set(live.id, bundledRow ? { ...bundledRow, ...live, image: live.image || bundledRow.image, attributes: { ...bundledRow.attributes, ...live.attributes } } : live);
+        productsById.set(String(live.id), bundledRow ? { ...bundledRow, ...live, image: live.image || bundledRow.image, attributes: { ...bundledRow.attributes, ...live.attributes } } : live);
       });
     } catch { /* Use the bundled catalog when the live catalog is unavailable. */ }
   }
@@ -75,7 +75,7 @@ function productStatus(product, quantity) {
 }
 
 function renderItem(row) {
-  const product = cartProducts.find(item => item.id === row.id || (row.slug && item.slug === row.slug));
+  const product = cartProducts.find(item => String(item.id) === String(row.id) || (row.slug && item.slug === row.slug));
   const item = document.createElement('article'); item.className = 'shopping-cart-item';
   const art = document.createElement('div'); art.className = 'shopping-item-image';
   if (product && window.TezcanCatalogUtils.validImagePath(product.image)) {
@@ -122,12 +122,21 @@ function renderCartPage() {
   const hasRows = rows.length > 0;
   cartLayout.hidden = !hasRows;
   cartEmpty.hidden = hasRows;
-  cartStatus.textContent = '';
-  if (!hasRows) return;
+  cartStatus.textContent = hasRows ? '' : 'Sepetin boş. Ürün kataloğundan dilediğin parçaları ekleyebilirsin.';
+  if (!hasRows) {
+    cartItemsRoot.replaceChildren();
+    document.getElementById('shoppingSubtotal').textContent = '—';
+    document.getElementById('shoppingDiscount').textContent = '—';
+    document.getElementById('shoppingGrandTotal').textContent = currencyConsistent ? 'Fiyatlar netleşince hesaplanacak' : 'Para birimleri farklı';
+    document.getElementById('shoppingGrandTotal').textContent = currencyConsistent ? 'Fiyatlar netleşince hesaplanacak' : 'Para birimleri farklı';
+    document.getElementById('shoppingGrandTotal').textContent = '—';
+    document.getElementById('shoppingCartItemCount').textContent = '0 ürün';
+    return;
+  }
   document.getElementById('shoppingCartItemCount').textContent = `${cart.count()} ürün`;
   cartItemsRoot.replaceChildren(...rows.map(renderItem));
 
-  const products = rows.map(row => cartProducts.find(product => product.id === row.id || (row.slug && product.slug === row.slug)));
+  const products = rows.map(row => cartProducts.find(product => String(product.id) === String(row.id) || (row.slug && product.slug === row.slug)));
   const allPricesKnown = cartCatalogReady && products.every(product => product && Number.isFinite(product.price) && product.price >= 0);
   const currencies = new Set(products.filter(Boolean).map(product => product.currency || 'TRY'));
   const currencyConsistent = currencies.size <= 1;
@@ -140,10 +149,13 @@ function renderCartPage() {
     });
     const currency = products[0]?.currency || 'TRY';
     document.getElementById('shoppingSubtotal').textContent = money(subtotal, currency);
-    document.getElementById('shoppingDiscount').textContent = `− ${money(discount, currency)}`;
+    document.getElementById('shoppingDiscount').textContent = discount > 0 ? `− ${money(discount, currency)}` : money(0, currency);
+    document.getElementById('shoppingGrandTotal').textContent = money(subtotal - discount, currency);
   } else {
     document.getElementById('shoppingSubtotal').textContent = currencyConsistent ? 'Fiyatlar netleşince hesaplanacak' : 'Para birimleri farklı';
     document.getElementById('shoppingDiscount').textContent = '—';
+    document.getElementById('shoppingGrandTotal').textContent = currencyConsistent ? 'Fiyatlar netleşince hesaplanacak' : 'Para birimleri farklı';
+    document.getElementById('shoppingGrandTotal').textContent = currencyConsistent ? 'Fiyatlar netleşince hesaplanacak' : 'Para birimleri farklı';
   }
   const unavailable = products.some((product, index) => {
     if (!product) return true;
@@ -159,8 +171,8 @@ cartItemsRoot.addEventListener('click', event => {
   const row = cart.read().find(item => item.id === button.dataset.cartId);
   if (!row) return;
   if (button.dataset.cartAction === 'remove') cart.remove(row.id);
-  else if (button.dataset.cartAction === 'decrease') cart.setQuantity(row.id, row.quantity - 1, cartProducts.find(product => product.id === row.id));
-  else if (button.dataset.cartAction === 'increase') cart.setQuantity(row.id, row.quantity + 1, cartProducts.find(product => product.id === row.id));
+  else if (button.dataset.cartAction === 'decrease') cart.setQuantity(row.id, row.quantity - 1, cartProducts.find(product => String(product.id) === String(row.id) || (row.slug && product.slug === row.slug)));
+  else if (button.dataset.cartAction === 'increase') cart.setQuantity(row.id, row.quantity + 1, cartProducts.find(product => String(product.id) === String(row.id) || (row.slug && product.slug === row.slug)));
 });
 document.getElementById('clearShoppingCart').addEventListener('click', () => cart.clear());
 document.addEventListener('tezcan:cart-change', renderCartPage);

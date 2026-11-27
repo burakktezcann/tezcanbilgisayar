@@ -16,12 +16,12 @@
       if (!Array.isArray(value)) return [];
       const unique = new Map();
       value.forEach(row => {
-        if (!row || typeof row.id !== 'string' || !row.id) return;
+        if (!row || row.id === null || row.id === undefined || String(row.id).trim() === '') return;
         const quantity = Number(row.quantity);
         if (!Number.isInteger(quantity) || quantity < 1) return;
         const slug = typeof row.slug === 'string' && /^[a-z0-9-]+$/.test(row.slug) ? row.slug : '';
         unique.set(row.id, {
-          id: row.id,
+          id: String(row.id),
           slug,
           quantity: Math.min(maxQuantity, (unique.get(row.id)?.quantity || 0) + quantity),
           updatedAt: typeof row.updatedAt === 'string' ? row.updatedAt : ''
@@ -30,6 +30,11 @@
       return [...unique.values()];
     } catch { return []; }
   }
+
+  // Keep one canonical reader for all cart operations. The previous build
+  // called read() throughout the module but only defined readStorage(), which
+  // caused a ReferenceError on the first add-to-cart click.
+  const read = () => readStorage();
 
   function notify(message, kind = 'success') {
     let toast = document.getElementById('shoppingCartToast');
@@ -210,10 +215,14 @@
   }
 
   function add(product) {
-    if (!product || typeof product.id !== 'string' || product.status !== 'active') {
+    // Catalog sources may expose UUIDs as non-string values or omit status in
+    // older bundled records. Normalize the identity and only reject an
+    // explicitly inactive product.
+    if (!product || product.id === null || product.id === undefined || String(product.id).trim() === '' || product.status === 'inactive' || product.status === 'archived') {
       notify('Bu ürün şu anda sepete eklenemiyor.', 'error');
       return false;
     }
+    product = { ...product, id: String(product.id), slug: typeof product.slug === 'string' ? product.slug : '', name: product.name || 'Ürün' };
     const stockKnown = product.stock !== null && product.stock !== undefined && product.stock !== '' && Number.isInteger(Number(product.stock));
     const stock = stockKnown ? Number(product.stock) : null;
     if (stock === 0) { notify('Bu ürün stokta bulunmuyor.', 'error'); return false; }
@@ -227,7 +236,7 @@
     const next = items.filter(row => row.id !== product.id && (!product.slug || row.slug !== product.slug));
     next.push({ id: product.id, slug: product.slug || '', quantity: current + 1, updatedAt: new Date().toISOString() });
     if (!writeStorage(next)) return false;
-    notify(`${product.name} sepetine eklendi.`);
+    notify(`${product.name} sepete eklendi.`);
     return true;
   }
 

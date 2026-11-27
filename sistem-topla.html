@@ -1,175 +1,172 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071629">
-
-  <title>Bilgisayar Toplama Aracı: Sistemini Oluştur | Tezcan Bilgisayar</title>
-  <meta name="robots" content="index, follow">
-  <meta name="description" content="İşlemci, anakart, RAM, ekran kartı ve diğer bileşenleri adım adım seçerek bilgisayar sistem taslağını oluştur. Bu hazırlık aracı sipariş oluşturmaz.">
-  <link rel="canonical" href="https://www.tezcanbilgisayar.com/sistem-topla.html">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="tr_TR">
-  <meta property="og:site_name" content="Tezcan Bilgisayar">
-  <meta property="og:title" content="Bilgisayar Toplama Aracı: Sistemini Oluştur | Tezcan Bilgisayar">
-  <meta property="og:description" content="İşlemci, anakart, RAM, ekran kartı ve diğer bileşenleri adım adım seçerek bilgisayar sistem taslağını oluştur. Bu hazırlık aracı sipariş oluşturmaz.">
-  <meta property="og:url" content="https://www.tezcanbilgisayar.com/sistem-topla.html">
-  <meta property="og:image" content="https://www.tezcanbilgisayar.com/assets/images/brand/tezcan-services.webp">
-  <meta property="og:image:alt" content="Tezcan Bilgisayar neon mavi logosu">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Bilgisayar Toplama Aracı: Sistemini Oluştur | Tezcan Bilgisayar">
-  <meta name="twitter:description" content="İşlemci, anakart, RAM, ekran kartı ve diğer bileşenleri adım adım seçerek bilgisayar sistem taslağını oluştur. Bu hazırlık aracı sipariş oluşturmaz.">
-  <meta name="twitter:image" content="https://www.tezcanbilgisayar.com/assets/images/brand/tezcan-services.webp">
-
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/brand/tezcan-favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/images/brand/tezcan-apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/css/design-tokens.css"><link rel="stylesheet" href="assets/css/pages/system-builder.css">
-</head>
-<body>
-  <header class="build-header">
-    <a class="build-brand" href="index.html"><span class="build-mark"><img src="assets/images/brand/tezcan-mark.webp" alt="" aria-hidden="true"></span><span><strong>TEZCAN</strong><small>BİLGİSAYAR</small></span></a>
-    <div class="builder-header-actions"><a class="build-account-indicator" data-account-indicator href="hesap.html"><span aria-hidden="true">♙</span><span data-account-label>Hesabım</span></a><a class="back-to-store" href="index.html"><span aria-hidden="true">←</span> Mağazaya dön</a></div>
-  </header>
-  <main class="build-main">
-    <nav class="breadcrumbs" aria-label="Sayfa konumu"><a href="index.html">Ana sayfa</a><span aria-hidden="true">/</span><span>Sistemini Topla</span></nav>
-    <section class="build-heading">
-      <div><span class="build-eyebrow"><i aria-hidden="true">✦</i> KENDİ BİLGİSAYARINI OLUŞTUR</span><h1>Sistemini <span>Topla</span></h1><p>Parçalarını sırayla seç. İlk adımda işlemci markanı ve modelini belirleyelim.</p></div>
-      <div class="build-progress-card"><span>İLERLEME</span><strong id="progressCount">0 <small>/ 8</small></strong><div class="progress-track"><span id="progressBar"></span></div><small id="progressCaption">İşlemci seçimi bekleniyor</small></div>
-    </section>
-    <section class="system-switcher" aria-label="Kayıtlı sistem taslakları">
-      <div class="system-switcher-copy"><strong>Sistem taslakların</strong><span>Üç farklı sistem oluşturabilir, parçaları seçtikçe otomatik kaydedebilirsin.</span><a class="builder-login-link" id="builderLoginLink" href="hesap.html?next=sistem-topla">Giriş yap →</a></div>
-      <div class="system-tabs" id="systemTabs" aria-label="Sistem seç"></div><div class="cloud-sync-status" id="cloudSyncStatus" role="status" aria-live="polite">Bu tarayıcıya kaydediliyor.</div>
-    </section>
-    <div class="build-layout" id="buildLayout">
-      <aside class="build-steps-card" aria-label="Sistem parçaları">
-        <div class="steps-header"><span>PARÇALAR</span><span id="stepCount">0 / 8</span></div>
-        <ol class="build-steps">
-          <li><button class="build-step is-current" id="cpuStepButton" type="button" aria-current="step"><span class="step-number">01</span><span class="step-icon" aria-hidden="true">▦</span><span class="step-name"><strong>İşlemci</strong><small id="cpuStepStatus">Seçim bekliyor</small></span><span class="step-state" id="cpuStepCheck">○</span></button></li>
-          <li><button class="build-step is-next" id="motherboardStepButton" type="button" disabled><span class="step-number">02</span><span class="step-icon" aria-hidden="true">▤</span><span class="step-name"><strong>Anakart</strong><small id="motherboardStepStatus">İşlemciden sonra</small></span><span class="step-state" id="motherboardStepCheck">—</span></button></li>
-          <li><button class="build-step is-next" id="ramStepButton" type="button" disabled><span class="step-number">03</span><span class="step-icon" aria-hidden="true">▥</span><span class="step-name"><strong>Bellek (RAM)</strong><small id="ramStepStatus">Anakarttan sonra</small></span><span class="step-state" id="ramStepCheck">—</span></button></li>
-          <li><button class="build-step is-next" id="gpuStepButton" type="button" disabled><span class="step-number">04</span><span class="step-icon" aria-hidden="true">▧</span><span class="step-name"><strong>Ekran kartı</strong><small id="gpuStepStatus">RAM'den sonra</small></span><span class="step-state" id="gpuStepCheck">—</span></button></li>
-          <li><button class="build-step is-next" id="storageStepButton" type="button" disabled><span class="step-number">05</span><span class="step-icon" aria-hidden="true">▰</span><span class="step-name"><strong>Depolama</strong><small id="storageStepStatus">Ekran kartından sonra</small></span><span class="step-state" id="storageStepCheck">—</span></button></li>
-          <li><button class="build-step is-next" id="caseStepButton" type="button" disabled><span class="step-number">06</span><span class="step-icon" aria-hidden="true">▣</span><span class="step-name"><strong>Kasa</strong><small id="caseStepStatus">Depolamadan sonra</small></span><span class="step-state" id="caseStepCheck">—</span></button></li>
-          <li><button class="build-step is-next" id="coolerStepButton" type="button" disabled><span class="step-number">07</span><span class="step-icon" aria-hidden="true">❄</span><span class="step-name"><strong>İşlemci soğutucu</strong><small id="coolerStepStatus">Kasadan sonra</small></span><span class="step-state" id="coolerStepCheck">—</span></button></li>
-          <li><button class="build-step is-next" id="psuStepButton" type="button" disabled><span class="step-number">08</span><span class="step-icon" aria-hidden="true">ϟ</span><span class="step-name"><strong>Güç kaynağı</strong><small id="psuStepStatus">Soğutucudan sonra</small></span><span class="step-state" id="psuStepCheck">—</span></button></li>
-        </ol>
-        <p class="steps-note"><span aria-hidden="true">ⓘ</span> Parça uyumluluğu adım adım kontrol edilecek.</p>
-      </aside>
-
-      <section class="selection-card" id="selectionCard" aria-labelledby="selectionTitle">
-        <div class="selection-header"><div><span class="section-eyebrow" id="selectionEyebrow">ADIM 1 · İŞLEMCİ</span><h2 id="selectionTitle">İşlemci markanı seç</h2><p id="selectionDescription">AMD ve Intel işlemcileri arasından tercih yap.</p></div><button class="reset-button" id="resetBuilder" type="button">Temizle</button></div>
-        <div id="builderMessage" class="builder-message" role="status" aria-live="polite"></div>
-        <div class="choice-area" id="brandStep">
-          <div class="choice-grid brand-grid">
-            <button class="brand-choice" type="button" data-brand="intel"><span class="brand-symbol intel-symbol" aria-hidden="true">intel</span><span class="choice-copy"><strong>Intel</strong><small>Core i3, i5, i7, i9 ve Core Ultra</small></span><span class="choice-arrow" aria-hidden="true">→</span></button>
-            <button class="brand-choice" type="button" data-brand="amd"><span class="brand-symbol amd-symbol" aria-hidden="true">AMD</span><span class="choice-copy"><strong>AMD</strong><small>Ryzen 5, Ryzen 7 ve Ryzen 9</small></span><span class="choice-arrow" aria-hidden="true">→</span></button>
-          </div>
-        </div>
-        <div class="choice-area" id="familyStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToBrand" type="button">← Marka değiştir</button><span class="selected-brand" id="selectedBrandLabel"></span></div>
-          <h3 class="step-prompt">İşlemci ailesini seç</h3>
-          <div class="choice-grid family-grid" id="familyChoices"></div>
-        </div>
-        <div class="choice-area" id="modelStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToFamily" type="button">← Aile seçimine dön</button><span class="selected-brand" id="selectedFamilyLabel"></span></div>
-          <div class="model-toolbar"><div><h3 class="step-prompt">İşlemci modelini seç</h3><p id="modelCount">Resmi üretici listelerindeki modeller</p></div><label class="model-search"><span class="visually-hidden">Model ara</span><input id="modelSearch" type="search" placeholder="Model ara…"><span aria-hidden="true">⌕</span></label></div>
-          <div class="model-grid" id="modelChoices"></div>
-          <p class="no-models" id="noModels" hidden>Bu aramayla eşleşen model bulunamadı.</p>
-        </div>
-        <div class="choice-area" id="motherboardStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToCpuModels" type="button">← İşlemci seçimine dön</button><span class="selected-brand" id="motherboardSocketLabel"></span></div>
-          <div class="model-toolbar"><div><h3 class="step-prompt">İşlemcinle uyumlu anakart seç</h3><p id="motherboardCount">Soket ve bellek türüne göre listelendi</p></div><label class="model-search"><span class="visually-hidden">Anakart ara</span><input id="motherboardSearch" type="search" placeholder="Anakart ara…"><span aria-hidden="true">⌕</span></label></div>
-          <div class="motherboard-grid" id="motherboardChoices"></div>
-          <p class="no-models" id="noMotherboards" hidden>Bu aramayla uyumlu anakart bulunamadı.</p>
-          <p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Soket uyumu işlemci ailesine göre eşleştirildi. BIOS sürümü ve üretici CPU destek listesini satın almadan önce ayrıca kontrol et.</p>
-        </div>
-        <div class="choice-area" id="ramStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToMotherboard" type="button">← Anakart seçimine dön</button><span class="selected-brand" id="ramTypeLabel"></span></div>
-          <div class="model-toolbar"><div><h3 class="step-prompt">Bellek kapasiteni seç</h3><p id="ramCount">Seçtiğin anakartın desteklediği bellek türü listeleniyor</p></div><label class="model-search"><span class="visually-hidden">RAM ara</span><input id="ramSearch" type="search" placeholder="Marka veya model ara…"><span aria-hidden="true">⌕</span></label></div>
-          <div class="ram-capacity-picker" role="group" aria-label="RAM kapasitesi"><button type="button" data-ram-capacity="16">16 GB</button><button type="button" data-ram-capacity="32">32 GB</button><button type="button" data-ram-capacity="64">64 GB</button><button type="button" data-ram-capacity="96">96 GB</button></div>
-          <div class="ram-grid" id="ramChoices"></div>
-          <p class="no-models" id="noRam" hidden>Bu kapasite ve aramayla eşleşen bellek bulunamadı.</p>
-          <p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Frekans desteği işlemciye, anakarta ve BIOS ayarlarına göre değişebilir. Seçim öncesi anakartın bellek destek listesi kontrol edilmelidir.</p>
-        </div>
-        <div class="choice-area" id="gpuStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToRam" type="button">← RAM seçimine dön</button><span class="selected-brand" id="gpuBrandLabel"></span></div>
-          <h3 class="step-prompt">Ekran kartı markasını seç</h3>
-          <div class="choice-grid brand-grid gpu-brand-grid">
-            <button class="brand-choice gpu-brand-choice" type="button" data-gpu-brand="NVIDIA"><span class="brand-symbol gpu-symbol nvidia-symbol" aria-hidden="true">N</span><span class="choice-copy"><strong>NVIDIA GeForce</strong><small>GeForce RTX 50 serisi</small></span><span class="choice-arrow" aria-hidden="true">→</span></button>
-            <button class="brand-choice gpu-brand-choice" type="button" data-gpu-brand="AMD"><span class="brand-symbol gpu-symbol amd-symbol" aria-hidden="true">AMD</span><span class="choice-copy"><strong>AMD Radeon</strong><small>Radeon RX 9000 ve RX 7000 serisi</small></span><span class="choice-arrow" aria-hidden="true">→</span></button>
-          </div>
-          <div class="gpu-model-area" id="gpuModelArea" hidden>
-            <div class="model-toolbar"><div><h3 class="step-prompt">Ekran kartı modelini seç</h3><p id="gpuCount">Üretici ürün ailesinden örnek modeller</p></div><label class="model-search"><span class="visually-hidden">Ekran kartı ara</span><input id="gpuSearch" type="search" placeholder="Model ara…"><span aria-hidden="true">⌕</span></label></div>
-            <div class="model-grid" id="gpuChoices"></div>
-            <p class="no-models" id="noGpu" hidden>Bu aramayla eşleşen ekran kartı bulunamadı.</p>
-          </div>
-        </div>
-        <div class="choice-area" id="storageStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToGpu" type="button">← Ekran kartı seçimine dön</button><span class="selected-brand" id="storageTypeLabel">Depolama</span></div>
-          <h3 class="step-prompt">Depolama türünü seç</h3>
-          <div class="choice-grid storage-type-grid">
-            <button class="family-choice storage-type-choice" type="button" data-storage-type="nvme"><strong>NVMe M.2 SSD</strong><span>Yüksek hızlı, anakarta takılan SSD</span></button>
-            <button class="family-choice storage-type-choice" type="button" data-storage-type="sata"><strong>SATA SSD</strong><span>Günlük kullanım için 2.5 inç SSD</span></button>
-            <button class="family-choice storage-type-choice" type="button" data-storage-type="hdd"><strong>HDD</strong><span>Uygun maliyetli, geniş depolama</span></button>
-          </div>
-          <div class="storage-model-area" id="storageModelArea" hidden>
-            <div class="model-toolbar"><div><h3 class="step-prompt">Modelini seç</h3><p id="storageCount">Üretici ürün ailesinden örnek modeller</p></div><label class="model-search"><span class="visually-hidden">Depolama ürünü ara</span><input id="storageSearch" type="search" placeholder="Marka veya model ara…"><span aria-hidden="true">⌕</span></label></div>
-            <div class="model-grid" id="storageChoices"></div>
-            <p class="no-models" id="noStorage" hidden>Bu aramayla eşleşen depolama ürünü bulunamadı.</p>
-          </div>
-        </div>
-        <div class="choice-area" id="caseStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToStorage" type="button">← Depolama seçimine dön</button><span class="selected-brand" id="caseBoardLabel"></span></div>
-          <div class="model-toolbar"><div><h3 class="step-prompt">Anakartına uygun kasa seç</h3><p id="caseCount">Anakart boyutuna uygun kasalar listeleniyor</p></div><label class="model-search"><span class="visually-hidden">Kasa ara</span><input id="caseSearch" type="search" placeholder="Marka veya model ara…"><span aria-hidden="true">⌕</span></label></div>
-          <div class="case-grid" id="caseChoices"></div>
-          <p class="no-models" id="noCases" hidden>Bu anakart boyutuna uygun kasa bulunamadı.</p>
-          <p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Ekran kartının gerçek boyutu üretici ve soğutucu tasarımına göre değişir. Seçtiğin ekran kartı markasının kart uzunluğunu kasa boşluğuyla karşılaştır.</p>
-        </div>
-        <div class="choice-area" id="coolerStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToCaseFromCooler" type="button">← Kasa seçimine dön</button><span class="selected-brand" id="coolerCpuLabel"></span></div>
-          <div class="model-toolbar"><div><h3 class="step-prompt">İşlemci soğutucunu seç</h3><p id="coolerCount">İşlemci soketi ve kasa boşluğuna göre listeleniyor</p></div><label class="model-search"><span class="visually-hidden">Soğutucu ara</span><input id="coolerSearch" type="search" placeholder="Marka veya model ara…"><span aria-hidden="true">⌕</span></label></div>
-          <div class="cooler-grid" id="coolerChoices"></div>
-          <p class="no-models" id="noCoolers" hidden>Bu işlemci ve kasaya uygun soğutucu bulunamadı.</p>
-          <p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Kasa uyumluluğu radyatör boyutu ve soğutucu yüksekliğine göre ön kontroldür; anakart/RAM boşluğu ve montaj konumunu üretici sayfasından doğrula.</p>
-        </div>
-        <div class="choice-area" id="psuStep" hidden>
-          <div class="choice-toolbar"><button class="back-choice" id="backToCooler" type="button">← Soğutucu seçimine dön</button><span class="selected-brand" id="psuGpuLabel"></span></div>
-          <div class="model-toolbar"><div><h3 class="step-prompt">Sistemine uygun güç kaynağı seç</h3><p id="psuCount">Ekran kartı gücüne ve kasa boşluğuna göre listeleniyor</p></div><label class="model-search"><span class="visually-hidden">Güç kaynağı ara</span><input id="psuSearch" type="search" placeholder="Marka veya model ara…"><span aria-hidden="true">⌕</span></label></div>
-          <div class="psu-grid" id="psuChoices"></div>
-          <p class="no-models" id="noPsu" hidden>Bu gereksinimlere uygun güç kaynağı bulunamadı.</p>
-          <p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Watt önerisi ekran kartı üreticisinin referans sistem gereksinimine göre hesaplanır. İşlemci hız aşırtması ve ekran kartı üretici modeli gereksinimi değiştirebilir; konektörleri de kontrol et.</p>
-        </div>
-        <div class="choice-area system-summary-screen" id="systemSummaryStep" hidden>
-          <div class="summary-complete-banner"><span class="summary-complete-icon" aria-hidden="true">✓</span><div><strong>Sistem taslağın hazır</strong><p>Seçimlerini ve uyumluluk notlarını burada inceleyebilirsin.</p></div></div>
-          <div class="full-summary-heading"><div><span class="section-eyebrow">SİSTEM ÖZETİ</span><h3>Seçtiğin parçalar</h3></div><button class="print-summary-button" id="printSystemSummary" type="button"><span aria-hidden="true">▤</span> Yazdır / PDF kaydet</button></div>
-          <div class="full-summary-list" id="fullSystemSummary"></div>
-          <section class="compatibility-panel" aria-labelledby="compatibilityTitle"><div class="compatibility-heading"><span class="section-eyebrow">ÖN KONTROL</span><h3 id="compatibilityTitle">Uyumluluk durumu</h3></div><div class="compatibility-list" id="fullCompatibilityList"></div></section>
-          <div class="summary-total-card"><div><span>Toplam sistem fiyatı</span><strong>Fiyat bilgisi henüz bağlı değil</strong></div><small>Ürün fiyatları ve stoklar kataloğa bağlandığında toplam burada hesaplanacak.</small></div>
-          <div class="summary-actions"><button class="back-choice" id="editBuildFromSummary" type="button">← Parçaları düzenle</button><a href="index.html">Mağazaya dön</a></div>
-          <p class="summary-disclaimer">Bu özet ön uyumluluk kontrolüdür. Ekran kartı üretici modelinin ölçüleri, bağlantıları ve anakartın güncel CPU/RAM destek listesi satın almadan önce ayrıca doğrulanmalıdır.</p>
-        </div>
-        <div class="selection-footer"><span><i aria-hidden="true">✓</i> Bu tarayıcıda kaydedilir; giriş yapınca hesabınla eşitlenir.</span><a href="bilgisayar-parcalari.html">Ürün kategorilerine göz at</a></div>
-      </section>
-
-      <aside class="build-summary-card" aria-label="Sistem özeti">
-        <div class="summary-title"><div><span class="section-eyebrow">SİSTEMİN</span><h2>Parça özeti</h2></div><span class="summary-badge" id="summaryProgress">0 / 8</span></div>
-        <div class="summary-part is-selected"><span class="summary-part-icon" aria-hidden="true">▦</span><span class="summary-part-copy"><small>İŞLEMCİ</small><strong id="summaryCpu">Henüz seçilmedi</strong><small id="summaryCpuDetail">AMD veya Intel seç</small></span><button class="summary-edit" id="editCpu" type="button" hidden>Düzenle</button></div>
-        <div class="summary-part"><span class="summary-part-icon" aria-hidden="true">▤</span><span class="summary-part-copy"><small>ANAKART</small><strong id="summaryMotherboard">Sonraki adım</strong><small id="summaryMotherboardDetail">İşlemcini seç</small></span><button class="summary-edit" id="editMotherboard" type="button" hidden>Düzenle</button></div>
-        <div class="summary-part"><span class="summary-part-icon" aria-hidden="true">▥</span><span class="summary-part-copy"><small>RAM</small><strong id="summaryRam">Sonraki adım</strong><small id="summaryRamDetail">Anakartını seç</small></span><button class="summary-edit" id="editRam" type="button" hidden>Düzenle</button></div>
-        <div class="summary-part"><span class="summary-part-icon" aria-hidden="true">▧</span><span class="summary-part-copy"><small>EKRAN KARTI</small><strong id="summaryGpu">Sonraki adım</strong><small id="summaryGpuDetail">RAM'ini seç</small></span><button class="summary-edit" id="editGpu" type="button" hidden>Düzenle</button></div>
-        <div class="summary-part"><span class="summary-part-icon" aria-hidden="true">▰</span><span class="summary-part-copy"><small>DEPOLAMA</small><strong id="summaryStorage">Sonraki adım</strong><small id="summaryStorageDetail">Ekran kartını seç</small></span><button class="summary-edit" id="editStorage" type="button" hidden>Düzenle</button></div>
-        <div class="summary-part"><span class="summary-part-icon" aria-hidden="true">▣</span><span class="summary-part-copy"><small>KASA</small><strong id="summaryCase">Sonraki adım</strong><small id="summaryCaseDetail">Depolamayı seç</small></span><button class="summary-edit" id="editCase" type="button" hidden>Düzenle</button></div>
-        <div class="summary-part"><span class="summary-part-icon" aria-hidden="true">❄</span><span class="summary-part-copy"><small>İŞLEMCİ SOĞUTUCU</small><strong id="summaryCooler">Sonraki adım</strong><small id="summaryCoolerDetail">Kasayı seç</small></span><button class="summary-edit" id="editCooler" type="button" hidden>Düzenle</button></div>
-        <div class="summary-part"><span class="summary-part-icon" aria-hidden="true">ϟ</span><span class="summary-part-copy"><small>GÜÇ KAYNAĞI</small><strong id="summaryPsu">Sonraki adım</strong><small id="summaryPsuDetail">Kasayı seç</small></span><button class="summary-edit" id="editPsu" type="button" hidden>Düzenle</button></div>
-        <div class="summary-price"><span>Toplam sistem fiyatı</span><strong>Ürünler eklendikçe hesaplanacak</strong></div>
-        <p class="summary-note">Bu hazırlık sürümünde ürün seçimi ve ödeme yapılmaz. Fiyat ve stok bilgileri ürün kataloğu tamamlandığında bağlanacak.</p>
-      </aside>
-    </div>
-    <footer class="builder-sources">Parça model ve teknik bilgileri üretici kaynaklarından derlenmiştir: <a href="https://www.intel.com/content/www/us/en/support/articles/000099655/processors.html" target="_blank" rel="noopener noreferrer">Intel</a> · <a href="https://www.amd.com/en/products/processors/desktops/ryzen.html" target="_blank" rel="noopener noreferrer">AMD</a> · <a href="https://www.kingston.com/en/memory/search?partid=KF560C30BBEK2-32" target="_blank" rel="noopener noreferrer">Kingston</a> · <a href="https://www.corsair.com/us/en/p/memory/cmk32gx5m2e6000c36/vengeance-32gb-2x16gb-ddr5-dram-6000mt-s-c36-memory-kit-black-cmk32gx5m2e6000c36" target="_blank" rel="noopener noreferrer">CORSAIR</a> · <a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/" target="_blank" rel="noopener noreferrer">NVIDIA GeForce</a> · <a href="https://www.amd.com/en/products/graphics/desktops/radeon.html" target="_blank" rel="noopener noreferrer">AMD Radeon</a> · <a href="https://semiconductor.samsung.com/consumer-storage/internal-ssd/" target="_blank" rel="noopener noreferrer">Samsung SSD</a> · <a href="https://www.crucial.com/ssd/mx500" target="_blank" rel="noopener noreferrer">Crucial</a> · <a href="https://www.wd.com/content/store/en-in/products/internal-drives/wd-blue-desktop-sata-hdd.html" target="_blank" rel="noopener noreferrer">WD</a> · <a href="https://nzxt.com/products/h5-flow" target="_blank" rel="noopener noreferrer">NZXT</a> · <a href="https://www.corsair.com/us/en/p/pc-cases/cc-9011200-ww/4000d-airflow-tempered-glass-mid-tower-atx-case-black-cc-9011200-ww" target="_blank" rel="noopener noreferrer">CORSAIR kasa</a> · <a href="https://www.asus.com/us/motherboards-components/cases/prime/asus-prime-ap201-microatx-case/techspec/" target="_blank" rel="noopener noreferrer">ASUS</a> · <a href="https://www.coolermaster.com/en-us/products/masterbox-q300l.html" target="_blank" rel="noopener noreferrer">Cooler Master</a> · <a href="https://seasonic.com/focus-gx/" target="_blank" rel="noopener noreferrer">Seasonic</a> · <a href="https://www.corsair.com/us/en/explorer/diy-builder/power-supply-units/corsair-rme-series-2025/" target="_blank" rel="noopener noreferrer">CORSAIR PSU</a> · <a href="https://www.msi.com/Power-Supply/MAG-A850GL-PCIE5/Specification" target="_blank" rel="noopener noreferrer">MSI</a>. Türkiye'deki stok ve uyumluluk ayrıca doğrulanmalıdır.</footer>
-  </main>
-  <script src="assets/js/site-shell.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="assets/js/config/supabase-config.js" defer></script>
-  <script src="assets/js/account-indicator.js" defer></script>
-  <script src="assets/js/pages/system-builder-page.js" defer></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#071629" name="theme-color"/>
+<title>Bilgisayar Toplama Aracı: Sistemini Oluştur | Tezcan Bilgisayar</title>
+<meta content="index, follow" name="robots"/>
+<meta content="İşlemci, anakart, RAM, ekran kartı ve diğer bileşenleri adım adım seçerek bilgisayar sistem taslağını oluştur. Bu hazırlık aracı sipariş oluşturmaz." name="description"/>
+<link href="https://www.tezcanbilgisayar.com/sistem-topla.html" rel="canonical"/>
+<meta content="website" property="og:type"/>
+<meta content="tr_TR" property="og:locale"/>
+<meta content="Tezcan Bilgisayar" property="og:site_name"/>
+<meta content="Bilgisayar Toplama Aracı: Sistemini Oluştur | Tezcan Bilgisayar" property="og:title"/>
+<meta content="İşlemci, anakart, RAM, ekran kartı ve diğer bileşenleri adım adım seçerek bilgisayar sistem taslağını oluştur. Bu hazırlık aracı sipariş oluşturmaz." property="og:description"/>
+<meta content="https://www.tezcanbilgisayar.com/sistem-topla.html" property="og:url"/>
+<meta content="https://www.tezcanbilgisayar.com/assets/images/brand/tezcan-services.webp" property="og:image"/>
+<meta content="Tezcan Bilgisayar neon mavi logosu" property="og:image:alt"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Bilgisayar Toplama Aracı: Sistemini Oluştur | Tezcan Bilgisayar" name="twitter:title"/>
+<meta content="İşlemci, anakart, RAM, ekran kartı ve diğer bileşenleri adım adım seçerek bilgisayar sistem taslağını oluştur. Bu hazırlık aracı sipariş oluşturmaz." name="twitter:description"/>
+<meta content="https://www.tezcanbilgisayar.com/assets/images/brand/tezcan-services.webp" name="twitter:image"/>
+<link href="assets/images/brand/tezcan-favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="assets/images/brand/tezcan-apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="assets/css/design-tokens.css" rel="stylesheet"/><link href="assets/css/pages/system-builder.css" rel="stylesheet"/>
+<link href="assets/css/accessibility.css" rel="stylesheet"/></head>
+<body><a class="skip-link" href="#main-content">Ana içeriğe geç</a>
+<header class="build-header">
+<a class="build-brand" href="index.html"><span class="build-mark"><img alt="" aria-hidden="true" src="assets/images/brand/tezcan-mark.webp"/></span><span><strong>TEZCAN</strong><small>BİLGİSAYAR</small></span></a>
+<div class="builder-header-actions"><a class="build-account-indicator" data-account-indicator="" href="hesap.html"><span aria-hidden="true">♙</span><span data-account-label="">Hesabım</span></a><a class="back-to-store" href="index.html"><span aria-hidden="true">←</span> Mağazaya dön</a></div>
+</header>
+<main class="build-main" id="main-content" tabindex="-1">
+<nav aria-label="Sayfa konumu" class="breadcrumbs"><a href="index.html">Ana sayfa</a><span aria-hidden="true">/</span><span>Sistemini Topla</span></nav>
+<section class="build-heading">
+<div><span class="build-eyebrow"><i aria-hidden="true">✦</i> KENDİ BİLGİSAYARINI OLUŞTUR</span><h1>Sistemini <span>Topla</span></h1><p>Parçalarını sırayla seç. İlk adımda işlemci markanı ve modelini belirleyelim.</p></div>
+<div class="build-progress-card"><span>İLERLEME</span><strong id="progressCount">0 <small>/ 8</small></strong><div class="progress-track"><span id="progressBar"></span></div><small id="progressCaption">İşlemci seçimi bekleniyor</small></div>
+</section>
+<section aria-label="Kayıtlı sistem taslakları" class="system-switcher">
+<div class="system-switcher-copy"><strong>Sistem taslakların</strong><span>Üç farklı sistem oluşturabilir, parçaları seçtikçe otomatik kaydedebilirsin.</span><a class="builder-login-link" href="hesap.html?next=sistem-topla" id="builderLoginLink">Giriş yap →</a></div>
+<div aria-label="Sistem seç" class="system-tabs" id="systemTabs"></div><div aria-live="polite" class="cloud-sync-status" id="cloudSyncStatus" role="status">Bu tarayıcıya kaydediliyor.</div>
+</section>
+<div class="build-layout" id="buildLayout">
+<aside aria-label="Sistem parçaları" class="build-steps-card">
+<div class="steps-header"><span>PARÇALAR</span><span id="stepCount">0 / 8</span></div>
+<ol class="build-steps">
+<li><button aria-current="step" class="build-step is-current" id="cpuStepButton" type="button"><span class="step-number">01</span><span aria-hidden="true" class="step-icon">▦</span><span class="step-name"><strong>İşlemci</strong><small id="cpuStepStatus">Seçim bekliyor</small></span><span class="step-state" id="cpuStepCheck">○</span></button></li>
+<li><button class="build-step is-next" disabled="" id="motherboardStepButton" type="button"><span class="step-number">02</span><span aria-hidden="true" class="step-icon">▤</span><span class="step-name"><strong>Anakart</strong><small id="motherboardStepStatus">İşlemciden sonra</small></span><span class="step-state" id="motherboardStepCheck">—</span></button></li>
+<li><button class="build-step is-next" disabled="" id="ramStepButton" type="button"><span class="step-number">03</span><span aria-hidden="true" class="step-icon">▥</span><span class="step-name"><strong>Bellek (RAM)</strong><small id="ramStepStatus">Anakarttan sonra</small></span><span class="step-state" id="ramStepCheck">—</span></button></li>
+<li><button class="build-step is-next" disabled="" id="gpuStepButton" type="button"><span class="step-number">04</span><span aria-hidden="true" class="step-icon">▧</span><span class="step-name"><strong>Ekran kartı</strong><small id="gpuStepStatus">RAM'den sonra</small></span><span class="step-state" id="gpuStepCheck">—</span></button></li>
+<li><button class="build-step is-next" disabled="" id="storageStepButton" type="button"><span class="step-number">05</span><span aria-hidden="true" class="step-icon">▰</span><span class="step-name"><strong>Depolama</strong><small id="storageStepStatus">Ekran kartından sonra</small></span><span class="step-state" id="storageStepCheck">—</span></button></li>
+<li><button class="build-step is-next" disabled="" id="caseStepButton" type="button"><span class="step-number">06</span><span aria-hidden="true" class="step-icon">▣</span><span class="step-name"><strong>Kasa</strong><small id="caseStepStatus">Depolamadan sonra</small></span><span class="step-state" id="caseStepCheck">—</span></button></li>
+<li><button class="build-step is-next" disabled="" id="coolerStepButton" type="button"><span class="step-number">07</span><span aria-hidden="true" class="step-icon">❄</span><span class="step-name"><strong>İşlemci soğutucu</strong><small id="coolerStepStatus">Kasadan sonra</small></span><span class="step-state" id="coolerStepCheck">—</span></button></li>
+<li><button class="build-step is-next" disabled="" id="psuStepButton" type="button"><span class="step-number">08</span><span aria-hidden="true" class="step-icon">ϟ</span><span class="step-name"><strong>Güç kaynağı</strong><small id="psuStepStatus">Soğutucudan sonra</small></span><span class="step-state" id="psuStepCheck">—</span></button></li>
+</ol>
+<p class="steps-note"><span aria-hidden="true">ⓘ</span> Parça uyumluluğu adım adım kontrol edilecek.</p>
+</aside>
+<section aria-labelledby="selectionTitle" class="selection-card" id="selectionCard">
+<div class="selection-header"><div><span class="section-eyebrow" id="selectionEyebrow">ADIM 1 · İŞLEMCİ</span><h2 id="selectionTitle">İşlemci markanı seç</h2><p id="selectionDescription">AMD ve Intel işlemcileri arasından tercih yap.</p></div><button class="reset-button" id="resetBuilder" type="button">Temizle</button></div>
+<div aria-live="polite" class="builder-message" id="builderMessage" role="status"></div>
+<div class="choice-area" id="brandStep">
+<div class="choice-grid brand-grid">
+<button class="brand-choice" data-brand="intel" type="button"><span aria-hidden="true" class="brand-symbol intel-symbol">intel</span><span class="choice-copy"><strong>Intel</strong><small>Core i3, i5, i7, i9 ve Core Ultra</small></span><span aria-hidden="true" class="choice-arrow">→</span></button>
+<button class="brand-choice" data-brand="amd" type="button"><span aria-hidden="true" class="brand-symbol amd-symbol">AMD</span><span class="choice-copy"><strong>AMD</strong><small>Ryzen 5, Ryzen 7 ve Ryzen 9</small></span><span aria-hidden="true" class="choice-arrow">→</span></button>
+</div>
+</div>
+<div class="choice-area" hidden="" id="familyStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToBrand" type="button">← Marka değiştir</button><span class="selected-brand" id="selectedBrandLabel"></span></div>
+<h3 class="step-prompt">İşlemci ailesini seç</h3>
+<div class="choice-grid family-grid" id="familyChoices"></div>
+</div>
+<div class="choice-area" hidden="" id="modelStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToFamily" type="button">← Aile seçimine dön</button><span class="selected-brand" id="selectedFamilyLabel"></span></div>
+<div class="model-toolbar"><div><h3 class="step-prompt">İşlemci modelini seç</h3><p id="modelCount">Resmi üretici listelerindeki modeller</p></div><label class="model-search"><span class="visually-hidden">Model ara</span><input id="modelSearch" placeholder="Model ara…" type="search"/><span aria-hidden="true">⌕</span></label></div>
+<div class="model-grid" id="modelChoices"></div>
+<p class="no-models" hidden="" id="noModels">Bu aramayla eşleşen model bulunamadı.</p>
+</div>
+<div class="choice-area" hidden="" id="motherboardStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToCpuModels" type="button">← İşlemci seçimine dön</button><span class="selected-brand" id="motherboardSocketLabel"></span></div>
+<div class="model-toolbar"><div><h3 class="step-prompt">İşlemcinle uyumlu anakart seç</h3><p id="motherboardCount">Soket ve bellek türüne göre listelendi</p></div><label class="model-search"><span class="visually-hidden">Anakart ara</span><input id="motherboardSearch" placeholder="Anakart ara…" type="search"/><span aria-hidden="true">⌕</span></label></div>
+<div class="motherboard-grid" id="motherboardChoices"></div>
+<p class="no-models" hidden="" id="noMotherboards">Bu aramayla uyumlu anakart bulunamadı.</p>
+<p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Soket uyumu işlemci ailesine göre eşleştirildi. BIOS sürümü ve üretici CPU destek listesini satın almadan önce ayrıca kontrol et.</p>
+</div>
+<div class="choice-area" hidden="" id="ramStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToMotherboard" type="button">← Anakart seçimine dön</button><span class="selected-brand" id="ramTypeLabel"></span></div>
+<div class="model-toolbar"><div><h3 class="step-prompt">Bellek kapasiteni seç</h3><p id="ramCount">Seçtiğin anakartın desteklediği bellek türü listeleniyor</p></div><label class="model-search"><span class="visually-hidden">RAM ara</span><input id="ramSearch" placeholder="Marka veya model ara…" type="search"/><span aria-hidden="true">⌕</span></label></div>
+<div aria-label="RAM kapasitesi" class="ram-capacity-picker" role="group"><button data-ram-capacity="16" type="button">16 GB</button><button data-ram-capacity="32" type="button">32 GB</button><button data-ram-capacity="64" type="button">64 GB</button><button data-ram-capacity="96" type="button">96 GB</button></div>
+<div class="ram-grid" id="ramChoices"></div>
+<p class="no-models" hidden="" id="noRam">Bu kapasite ve aramayla eşleşen bellek bulunamadı.</p>
+<p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Frekans desteği işlemciye, anakarta ve BIOS ayarlarına göre değişebilir. Seçim öncesi anakartın bellek destek listesi kontrol edilmelidir.</p>
+</div>
+<div class="choice-area" hidden="" id="gpuStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToRam" type="button">← RAM seçimine dön</button><span class="selected-brand" id="gpuBrandLabel"></span></div>
+<h3 class="step-prompt">Ekran kartı markasını seç</h3>
+<div class="choice-grid brand-grid gpu-brand-grid">
+<button class="brand-choice gpu-brand-choice" data-gpu-brand="NVIDIA" type="button"><span aria-hidden="true" class="brand-symbol gpu-symbol nvidia-symbol">N</span><span class="choice-copy"><strong>NVIDIA GeForce</strong><small>GeForce RTX 50 serisi</small></span><span aria-hidden="true" class="choice-arrow">→</span></button>
+<button class="brand-choice gpu-brand-choice" data-gpu-brand="AMD" type="button"><span aria-hidden="true" class="brand-symbol gpu-symbol amd-symbol">AMD</span><span class="choice-copy"><strong>AMD Radeon</strong><small>Radeon RX 9000 ve RX 7000 serisi</small></span><span aria-hidden="true" class="choice-arrow">→</span></button>
+</div>
+<div class="gpu-model-area" hidden="" id="gpuModelArea">
+<div class="model-toolbar"><div><h3 class="step-prompt">Ekran kartı modelini seç</h3><p id="gpuCount">Üretici ürün ailesinden örnek modeller</p></div><label class="model-search"><span class="visually-hidden">Ekran kartı ara</span><input id="gpuSearch" placeholder="Model ara…" type="search"/><span aria-hidden="true">⌕</span></label></div>
+<div class="model-grid" id="gpuChoices"></div>
+<p class="no-models" hidden="" id="noGpu">Bu aramayla eşleşen ekran kartı bulunamadı.</p>
+</div>
+</div>
+<div class="choice-area" hidden="" id="storageStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToGpu" type="button">← Ekran kartı seçimine dön</button><span class="selected-brand" id="storageTypeLabel">Depolama</span></div>
+<h3 class="step-prompt">Depolama türünü seç</h3>
+<div class="choice-grid storage-type-grid">
+<button class="family-choice storage-type-choice" data-storage-type="nvme" type="button"><strong>NVMe M.2 SSD</strong><span>Yüksek hızlı, anakarta takılan SSD</span></button>
+<button class="family-choice storage-type-choice" data-storage-type="sata" type="button"><strong>SATA SSD</strong><span>Günlük kullanım için 2.5 inç SSD</span></button>
+<button class="family-choice storage-type-choice" data-storage-type="hdd" type="button"><strong>HDD</strong><span>Uygun maliyetli, geniş depolama</span></button>
+</div>
+<div class="storage-model-area" hidden="" id="storageModelArea">
+<div class="model-toolbar"><div><h3 class="step-prompt">Modelini seç</h3><p id="storageCount">Üretici ürün ailesinden örnek modeller</p></div><label class="model-search"><span class="visually-hidden">Depolama ürünü ara</span><input id="storageSearch" placeholder="Marka veya model ara…" type="search"/><span aria-hidden="true">⌕</span></label></div>
+<div class="model-grid" id="storageChoices"></div>
+<p class="no-models" hidden="" id="noStorage">Bu aramayla eşleşen depolama ürünü bulunamadı.</p>
+</div>
+</div>
+<div class="choice-area" hidden="" id="caseStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToStorage" type="button">← Depolama seçimine dön</button><span class="selected-brand" id="caseBoardLabel"></span></div>
+<div class="model-toolbar"><div><h3 class="step-prompt">Anakartına uygun kasa seç</h3><p id="caseCount">Anakart boyutuna uygun kasalar listeleniyor</p></div><label class="model-search"><span class="visually-hidden">Kasa ara</span><input id="caseSearch" placeholder="Marka veya model ara…" type="search"/><span aria-hidden="true">⌕</span></label></div>
+<div class="case-grid" id="caseChoices"></div>
+<p class="no-models" hidden="" id="noCases">Bu anakart boyutuna uygun kasa bulunamadı.</p>
+<p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Ekran kartının gerçek boyutu üretici ve soğutucu tasarımına göre değişir. Seçtiğin ekran kartı markasının kart uzunluğunu kasa boşluğuyla karşılaştır.</p>
+</div>
+<div class="choice-area" hidden="" id="coolerStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToCaseFromCooler" type="button">← Kasa seçimine dön</button><span class="selected-brand" id="coolerCpuLabel"></span></div>
+<div class="model-toolbar"><div><h3 class="step-prompt">İşlemci soğutucunu seç</h3><p id="coolerCount">İşlemci soketi ve kasa boşluğuna göre listeleniyor</p></div><label class="model-search"><span class="visually-hidden">Soğutucu ara</span><input id="coolerSearch" placeholder="Marka veya model ara…" type="search"/><span aria-hidden="true">⌕</span></label></div>
+<div class="cooler-grid" id="coolerChoices"></div>
+<p class="no-models" hidden="" id="noCoolers">Bu işlemci ve kasaya uygun soğutucu bulunamadı.</p>
+<p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Kasa uyumluluğu radyatör boyutu ve soğutucu yüksekliğine göre ön kontroldür; anakart/RAM boşluğu ve montaj konumunu üretici sayfasından doğrula.</p>
+</div>
+<div class="choice-area" hidden="" id="psuStep">
+<div class="choice-toolbar"><button class="back-choice" id="backToCooler" type="button">← Soğutucu seçimine dön</button><span class="selected-brand" id="psuGpuLabel"></span></div>
+<div class="model-toolbar"><div><h3 class="step-prompt">Sistemine uygun güç kaynağı seç</h3><p id="psuCount">Ekran kartı gücüne ve kasa boşluğuna göre listeleniyor</p></div><label class="model-search"><span class="visually-hidden">Güç kaynağı ara</span><input id="psuSearch" placeholder="Marka veya model ara…" type="search"/><span aria-hidden="true">⌕</span></label></div>
+<div class="psu-grid" id="psuChoices"></div>
+<p class="no-models" hidden="" id="noPsu">Bu gereksinimlere uygun güç kaynağı bulunamadı.</p>
+<p class="compatibility-note"><span aria-hidden="true">ⓘ</span> Watt önerisi ekran kartı üreticisinin referans sistem gereksinimine göre hesaplanır. İşlemci hız aşırtması ve ekran kartı üretici modeli gereksinimi değiştirebilir; konektörleri de kontrol et.</p>
+</div>
+<div class="choice-area system-summary-screen" hidden="" id="systemSummaryStep">
+<div class="summary-complete-banner"><span aria-hidden="true" class="summary-complete-icon">✓</span><div><strong>Sistem taslağın hazır</strong><p>Seçimlerini ve uyumluluk notlarını burada inceleyebilirsin.</p></div></div>
+<div class="full-summary-heading"><div><span class="section-eyebrow">SİSTEM ÖZETİ</span><h3>Seçtiğin parçalar</h3></div><button class="print-summary-button" id="printSystemSummary" type="button"><span aria-hidden="true">▤</span> Yazdır / PDF kaydet</button></div>
+<div class="full-summary-list" id="fullSystemSummary"></div>
+<section aria-labelledby="compatibilityTitle" class="compatibility-panel"><div class="compatibility-heading"><span class="section-eyebrow">ÖN KONTROL</span><h3 id="compatibilityTitle">Uyumluluk durumu</h3></div><div class="compatibility-list" id="fullCompatibilityList"></div></section>
+<div class="summary-total-card"><div><span>Toplam sistem fiyatı</span><strong>Fiyat bilgisi henüz bağlı değil</strong></div><small>Ürün fiyatları ve stoklar kataloğa bağlandığında toplam burada hesaplanacak.</small></div>
+<div class="summary-actions"><button class="back-choice" id="editBuildFromSummary" type="button">← Parçaları düzenle</button><a href="index.html">Mağazaya dön</a></div>
+<p class="summary-disclaimer">Bu özet ön uyumluluk kontrolüdür. Ekran kartı üretici modelinin ölçüleri, bağlantıları ve anakartın güncel CPU/RAM destek listesi satın almadan önce ayrıca doğrulanmalıdır.</p>
+</div>
+<div class="selection-footer"><span><i aria-hidden="true">✓</i> Bu tarayıcıda kaydedilir; giriş yapınca hesabınla eşitlenir.</span><a href="bilgisayar-parcalari.html">Ürün kategorilerine göz at</a></div>
+</section>
+<aside aria-label="Sistem özeti" class="build-summary-card">
+<div class="summary-title"><div><span class="section-eyebrow">SİSTEMİN</span><h2>Parça özeti</h2></div><span class="summary-badge" id="summaryProgress">0 / 8</span></div>
+<div class="summary-part is-selected"><span aria-hidden="true" class="summary-part-icon">▦</span><span class="summary-part-copy"><small>İŞLEMCİ</small><strong id="summaryCpu">Henüz seçilmedi</strong><small id="summaryCpuDetail">AMD veya Intel seç</small></span><button class="summary-edit" hidden="" id="editCpu" type="button">Düzenle</button></div>
+<div class="summary-part"><span aria-hidden="true" class="summary-part-icon">▤</span><span class="summary-part-copy"><small>ANAKART</small><strong id="summaryMotherboard">Sonraki adım</strong><small id="summaryMotherboardDetail">İşlemcini seç</small></span><button class="summary-edit" hidden="" id="editMotherboard" type="button">Düzenle</button></div>
+<div class="summary-part"><span aria-hidden="true" class="summary-part-icon">▥</span><span class="summary-part-copy"><small>RAM</small><strong id="summaryRam">Sonraki adım</strong><small id="summaryRamDetail">Anakartını seç</small></span><button class="summary-edit" hidden="" id="editRam" type="button">Düzenle</button></div>
+<div class="summary-part"><span aria-hidden="true" class="summary-part-icon">▧</span><span class="summary-part-copy"><small>EKRAN KARTI</small><strong id="summaryGpu">Sonraki adım</strong><small id="summaryGpuDetail">RAM'ini seç</small></span><button class="summary-edit" hidden="" id="editGpu" type="button">Düzenle</button></div>
+<div class="summary-part"><span aria-hidden="true" class="summary-part-icon">▰</span><span class="summary-part-copy"><small>DEPOLAMA</small><strong id="summaryStorage">Sonraki adım</strong><small id="summaryStorageDetail">Ekran kartını seç</small></span><button class="summary-edit" hidden="" id="editStorage" type="button">Düzenle</button></div>
+<div class="summary-part"><span aria-hidden="true" class="summary-part-icon">▣</span><span class="summary-part-copy"><small>KASA</small><strong id="summaryCase">Sonraki adım</strong><small id="summaryCaseDetail">Depolamayı seç</small></span><button class="summary-edit" hidden="" id="editCase" type="button">Düzenle</button></div>
+<div class="summary-part"><span aria-hidden="true" class="summary-part-icon">❄</span><span class="summary-part-copy"><small>İŞLEMCİ SOĞUTUCU</small><strong id="summaryCooler">Sonraki adım</strong><small id="summaryCoolerDetail">Kasayı seç</small></span><button class="summary-edit" hidden="" id="editCooler" type="button">Düzenle</button></div>
+<div class="summary-part"><span aria-hidden="true" class="summary-part-icon">ϟ</span><span class="summary-part-copy"><small>GÜÇ KAYNAĞI</small><strong id="summaryPsu">Sonraki adım</strong><small id="summaryPsuDetail">Kasayı seç</small></span><button class="summary-edit" hidden="" id="editPsu" type="button">Düzenle</button></div>
+<div class="summary-price"><span>Toplam sistem fiyatı</span><strong>Ürünler eklendikçe hesaplanacak</strong></div>
+<p class="summary-note">Bu hazırlık sürümünde ürün seçimi ve ödeme yapılmaz. Fiyat ve stok bilgileri ürün kataloğu tamamlandığında bağlanacak.</p>
+</aside>
+</div>
+<footer class="builder-sources">Parça model ve teknik bilgileri üretici kaynaklarından derlenmiştir: <a href="https://www.intel.com/content/www/us/en/support/articles/000099655/processors.html" rel="noopener noreferrer" target="_blank">Intel</a> · <a href="https://www.amd.com/en/products/processors/desktops/ryzen.html" rel="noopener noreferrer" target="_blank">AMD</a> · <a href="https://www.kingston.com/en/memory/search?partid=KF560C30BBEK2-32" rel="noopener noreferrer" target="_blank">Kingston</a> · <a href="https://www.corsair.com/us/en/p/memory/cmk32gx5m2e6000c36/vengeance-32gb-2x16gb-ddr5-dram-6000mt-s-c36-memory-kit-black-cmk32gx5m2e6000c36" rel="noopener noreferrer" target="_blank">CORSAIR</a> · <a href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/" rel="noopener noreferrer" target="_blank">NVIDIA GeForce</a> · <a href="https://www.amd.com/en/products/graphics/desktops/radeon.html" rel="noopener noreferrer" target="_blank">AMD Radeon</a> · <a href="https://semiconductor.samsung.com/consumer-storage/internal-ssd/" rel="noopener noreferrer" target="_blank">Samsung SSD</a> · <a href="https://www.crucial.com/ssd/mx500" rel="noopener noreferrer" target="_blank">Crucial</a> · <a href="https://www.wd.com/content/store/en-in/products/internal-drives/wd-blue-desktop-sata-hdd.html" rel="noopener noreferrer" target="_blank">WD</a> · <a href="https://nzxt.com/products/h5-flow" rel="noopener noreferrer" target="_blank">NZXT</a> · <a href="https://www.corsair.com/us/en/p/pc-cases/cc-9011200-ww/4000d-airflow-tempered-glass-mid-tower-atx-case-black-cc-9011200-ww" rel="noopener noreferrer" target="_blank">CORSAIR kasa</a> · <a href="https://www.asus.com/us/motherboards-components/cases/prime/asus-prime-ap201-microatx-case/techspec/" rel="noopener noreferrer" target="_blank">ASUS</a> · <a href="https://www.coolermaster.com/en-us/products/masterbox-q300l.html" rel="noopener noreferrer" target="_blank">Cooler Master</a> · <a href="https://seasonic.com/focus-gx/" rel="noopener noreferrer" target="_blank">Seasonic</a> · <a href="https://www.corsair.com/us/en/explorer/diy-builder/power-supply-units/corsair-rme-series-2025/" rel="noopener noreferrer" target="_blank">CORSAIR PSU</a> · <a href="https://www.msi.com/Power-Supply/MAG-A850GL-PCIE5/Specification" rel="noopener noreferrer" target="_blank">MSI</a>. Türkiye'deki stok ve uyumluluk ayrıca doğrulanmalıdır.</footer>
+</main>
+<script src="assets/js/site-shell.js"></script><script defer="" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer="" src="assets/js/config/supabase-config.js"></script>
+<script defer="" src="assets/js/account-indicator.js"></script>
+<script defer="" src="assets/js/pages/system-builder-page.js"></script>
 </body>
 </html>

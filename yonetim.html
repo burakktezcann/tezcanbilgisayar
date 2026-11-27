@@ -1,117 +1,118 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, follow">
-  <meta name="theme-color" content="#071629">
-  <title>Katalog Yönetimi | Tezcan Bilgisayar</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/brand/tezcan-favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/images/brand/tezcan-apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/css/design-tokens.css"><link rel="stylesheet" href="assets/css/pages/catalog-admin.css">
-  <link rel="stylesheet" href="assets/css/responsive-overrides.css">
-</head>
-<body>
-  <main class="admin-shell">
-    <header class="admin-header">
-      <a href="index.html" class="admin-brand"><span class="admin-mark"><img src="assets/images/brand/tezcan-mark.webp" alt="" aria-hidden="true"></span><span><strong>Tezcan Bilgisayar</strong><small>Katalog yönetimi</small></span></a>
-      <a class="back-link" href="index.html">Siteye dön</a>
-    </header>
-    <section class="admin-intro"><div class="eyebrow">YÖNETİCİ ALANI</div><h1>Ürün kataloğu</h1><p>Ürünleri taslakta tutabilir, hazır olduklarında yayına alabilirsin. Yalnızca aktif ürünler mağaza sayfasında görünür.</p></section>
-    <section class="admin-card" id="setupNotice" hidden><h2>Bağlantı ayarı gerekli</h2><p>Supabase yapılandırması yüklenemedi. Site yöneticisi bağlantı ayarlarını kontrol etmeli.</p></section>
-    <section class="admin-card login-card" id="loginPanel">
-      <h2>Yönetici girişi</h2><p class="muted">Bu ekranda yeni hesap oluşturulamaz. Yetkili kullanıcı hesabıyla giriş yap.</p>
-      <form id="loginForm" class="form-grid">
-        <div class="field"><label for="adminEmail">E-posta</label><input id="adminEmail" name="email" type="email" autocomplete="username" required></div>
-        <div class="field"><label for="adminPassword">Şifre</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" required></div>
-        <button class="primary-button" type="submit">Giriş yap</button>
-      </form>
-      <p class="form-message" id="loginMessage" role="status" aria-live="polite"></p>
-    </section>
-    <section class="admin-card access-card" id="accessDenied" hidden><h2>Bu hesap yetkili değil</h2><p>Bu kullanıcıya Supabase tarafında katalog yöneticisi rolü tanımlanmamış.</p><button class="secondary-button" id="deniedSignOut" type="button">Çıkış yap</button></section>
-    <section id="adminApp" hidden>
-      <div class="session-bar"><span id="adminIdentity"></span><button class="secondary-button" id="signOut" type="button">Çıkış yap</button></div>
-      <p class="form-message" id="adminMessage" role="status" aria-live="polite"></p>
-      <nav class="admin-nav" aria-label="Yönetim bölümleri">
-        <button type="button" class="admin-nav-item" data-admin-tab="overview" aria-current="page">Genel bakış</button>
-        <button type="button" class="admin-nav-item" data-admin-tab="products">Ürünler</button>
-        <button type="button" class="admin-nav-item" data-admin-tab="product-form">Ürün ekle</button>
-        <button type="button" class="admin-nav-item" data-admin-tab="categories">Kategoriler</button>
-      </nav>
-      <div class="admin-workspace">
-      <section class="admin-panel" data-admin-panel="overview">
-      <div class="panel-heading"><div><span class="eyebrow">KATALOG ÖZETİ</span><h2>Genel bakış</h2><p>Ürün durumunu görüntüle ve sık kullandığın işlemlere geç.</p></div><button class="primary-button" type="button" data-admin-tab="product-form">＋ Ürün ekle</button></div>
-      <section class="inventory-overview" aria-label="Katalog özeti">
-        <button class="overview-card" type="button" data-overview-filter="all"><span>Toplam ürün</span><strong id="overviewTotal">0</strong><small>Katalogdaki tüm ürünler</small></button>
-        <button class="overview-card is-live" type="button" data-overview-filter="active"><span>Yayında</span><strong id="overviewActive">0</strong><small>Sitede görünen ürünler</small></button>
-        <button class="overview-card is-draft" type="button" data-overview-filter="draft"><span>Taslak</span><strong id="overviewDraft">0</strong><small>Henüz yayında değil</small></button>
-        <button class="overview-card is-low" type="button" data-overview-filter="low"><span>Az stok</span><strong id="overviewLow">0</strong><small>1–5 adet kalan</small></button>
-        <button class="overview-card is-out" type="button" data-overview-filter="out"><span>Stokta yok</span><strong id="overviewOut">0</strong><small>Stok adedi sıfır</small></button>
-      </section>
-      <div class="admin-quick-links">
-        <button type="button" data-admin-tab="products"><strong>Ürün kataloğunu yönet</strong><span>Ürün ara, stok güncelle veya yayına al <b aria-hidden="true">→</b></span></button>
-        <button type="button" data-admin-tab="categories"><strong>Kategorileri düzenle</strong><span>Kategori bilgilerini ve görünürlüğünü ayarla <b aria-hidden="true">→</b></span></button>
-      </div>
-      </section>
-      <section class="admin-panel" data-admin-panel="product-form" hidden>
-        <section class="admin-card">
-          <div class="card-heading"><div><span class="eyebrow">ÜRÜN</span><h2 id="productFormTitle">Ürün ekle</h2></div><button class="text-button" id="resetProductForm" type="button">Yeni ürün</button></div>
-          <form id="productForm" class="form-grid">
-            <input type="hidden" id="productId">
-            <div class="field"><label for="productName">Ürün adı</label><input id="productName" maxlength="180" required></div>
-            <div class="field"><label for="productSlug">Adres kısa adı</label><input id="productSlug" maxlength="180" pattern="[a-z0-9-]+" required></div>
-            <div class="field"><label for="productCategory">Kategori</label><select id="productCategory" required></select></div>
-            <div class="field"><label for="productBrand">Marka seç veya yaz</label><input id="productBrand" list="productBrandOptions" maxlength="100" autocomplete="off" placeholder="Örn. Corsair"><datalist id="productBrandOptions"></datalist><small>Listeden seçebilir veya yeni bir marka yazabilirsin.</small></div>
-            <section class="category-attributes field-wide" id="categoryAttributeSection" hidden aria-live="polite"><div class="attribute-heading"><span class="eyebrow">KATEGORİYE ÖZEL</span><h3 id="categoryAttributeTitle">Teknik özellikler</h3><p id="categoryAttributeHint">Önce kategori seç; ilgili özellik alanları burada açılacak.</p></div><div class="attribute-fields" id="productAttributeFields"></div></section>
-            <div class="field"><label for="productModel">Model</label><input id="productModel" maxlength="140"></div>
-            <div class="field"><label for="productSku">Stok kodu (SKU)</label><input id="productSku" maxlength="100"></div>
-            <div class="field field-wide"><label for="productDescription">Açıklama</label><textarea id="productDescription" rows="3" maxlength="2000"></textarea></div>
-            <div class="field"><label for="productPrice">Fiyat (₺, isteğe bağlı)</label><input id="productPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
-            <div class="field"><label for="productStock">Stok adedi (isteğe bağlı)</label><input id="productStock" type="number" min="0" step="1" inputmode="numeric"></div>
-            <div class="field field-wide"><label for="productImageFile">Ürün fotoğrafı</label><div class="image-upload"><label class="image-dropzone" id="productImageDropzone" for="productImageFile"><input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><span class="image-preview" id="productImagePreview"><span>＋</span></span><span><strong id="imageUploadTitle">Fotoğraf seç veya buraya bırak</strong><small>JPG, PNG, WEBP veya AVIF · en fazla 5 MB</small></span></label><button class="secondary-button image-remove" id="removeProductImage" type="button" hidden>Fotoğrafı kaldır</button></div><input type="hidden" id="productImage"></div>
-            <div class="field"><label for="productSortOrder">Sıralama</label><input id="productSortOrder" type="number" min="0" step="1" value="0"></div>
-            <fieldset class="field field-wide product-merchandising"><legend>Ana sayfa vitrini</legend><label><input id="productIsBestseller" type="checkbox"> Çok satanlarda göster</label><label><input id="productIsCampaign" type="checkbox"> Kampanyalarda göster</label></fieldset>
-            <div class="field field-wide"><label for="productSearchTerms">Arama kelimeleri</label><input id="productSearchTerms" placeholder="ör. ekran kartı, gpu, gaming"><small>Virgülle ayır.</small></div>
-            <div class="field"><label for="productStatus">Durum</label><select id="productStatus"><option value="draft">Taslak</option><option value="active">Yayında</option></select></div>
-            <div class="field field-wide"><button class="primary-button" type="submit" id="saveProduct">Ürünü kaydet</button></div>
-          </form>
-        </section>
-      </section>
-      <section class="admin-panel" data-admin-panel="categories" hidden>
-        <div class="admin-columns">
-        <section class="admin-card">
-          <div class="card-heading"><div><span class="eyebrow">KATEGORİ</span><h2 id="categoryFormTitle">Kategori ekle</h2></div><button class="text-button" id="resetCategoryForm" type="button">Yeni kategori</button></div>
-          <form id="categoryForm" class="form-grid">
-            <input type="hidden" id="categoryOriginalId">
-            <div class="field"><label for="categoryId">Kısa ad</label><input id="categoryId" maxlength="60" pattern="[a-z0-9-]+" required></div>
-            <div class="field"><label for="categoryName">Kategori adı</label><input id="categoryName" maxlength="120" required></div>
-            <div class="field field-wide"><label for="categoryDescription">Açıklama</label><textarea id="categoryDescription" rows="2"></textarea></div>
-            <div class="field"><label for="categoryIcon">Simge kodu</label><input id="categoryIcon" value="fa-box" pattern="fa-[a-z0-9-]+" required></div>
-            <div class="field"><label for="categoryTone">Renk</label><select id="categoryTone"><option value="blue">Mavi</option><option value="green">Yeşil</option><option value="purple">Mor</option><option value="orange">Turuncu</option></select></div>
-            <div class="field"><label for="categorySortOrder">Sıralama</label><input id="categorySortOrder" type="number" min="0" step="1" value="0"></div>
-            <div class="field"><label for="categorySearchTerms">Arama kelimeleri</label><input id="categorySearchTerms" placeholder="cpu, processor"></div>
-            <label class="check-field field-wide"><input id="categoryActive" type="checkbox" checked> Sitede göster</label>
-            <div class="field field-wide"><button class="primary-button" type="submit" id="saveCategory">Kategoriyi kaydet</button></div>
-          </form>
-        </section>
-        <section class="admin-card list-card"><div class="card-heading"><div><span class="eyebrow">KATALOG</span><h2>Kategoriler</h2></div><span class="list-count" id="categoryCount">0 kategori</span></div><div class="category-list" id="categoryRows"></div></section>
-      </div>
-      </section>
-      <section class="admin-panel" data-admin-panel="products" hidden>
-      <section class="admin-card list-card">
-        <div class="card-heading"><div><span class="eyebrow">KATALOG</span><h2>Ürünler</h2></div><span class="list-count" id="productCount">0 ürün</span></div>
-        <div class="product-list-tools"><label for="productListSearch">Ürün ara</label><input id="productListSearch" type="search" placeholder="Ürün adı, marka veya stok kodu"><select id="productListCategory" aria-label="Kategoriye göre filtrele"><option value="all">Tüm kategoriler</option></select><select id="productListStatus" aria-label="Ürün veya stok durumuna göre filtrele"><option value="all">Tüm durumlar</option><option value="active">Yayında</option><option value="draft">Taslak</option><option value="low">Az stok (1–5)</option><option value="out">Stokta yok</option></select></div>
-        <div class="catalog-tools"><div><strong>Toplu ürün aktarımı</strong><small>CSV dosyasıyla ürün ekle veya güncelle. Önce dosya kontrol edilir.</small></div><div class="catalog-tool-actions"><button class="secondary-button" id="exportProducts" type="button">CSV dışa aktar</button><label class="secondary-button file-button" for="importProductsFile">CSV dosyası seç</label><input id="importProductsFile" type="file" accept=".csv,text/csv" hidden></div></div>
-        <p class="form-message" id="importMessage" role="status" aria-live="polite"></p>
-        <div class="table-wrap"><table><thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok · hızlı düzenle</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="productRows"></tbody></table></div><p class="empty-list" id="emptyProducts" hidden>Henüz ürün eklenmemiş.</p>
-      </section>
-      </section>
-      </div>
-    </section>
-  </main>
-  <script src="assets/js/site-shell.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="assets/js/config/supabase-config.js" defer></script>
-  <script src="assets/js/account-indicator.js" defer></script>
-  <script src="assets/js/pages/category-attributes.js" defer></script>
-  <script src="assets/js/pages/catalog-admin.js" defer></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex, follow" name="robots"/>
+<meta content="#071629" name="theme-color"/>
+<title>Katalog Yönetimi | Tezcan Bilgisayar</title>
+<link href="assets/images/brand/tezcan-favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="assets/images/brand/tezcan-apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="assets/css/design-tokens.css" rel="stylesheet"/><link href="assets/css/pages/catalog-admin.css" rel="stylesheet"/>
+<link href="assets/css/responsive-overrides.css" rel="stylesheet"/>
+<link href="assets/css/accessibility.css" rel="stylesheet"/><meta content="Tezcan Bilgisayar ürün kataloğunu yönetmek için yönetici alanı." name="description"/></head>
+<body><a class="skip-link" href="#main-content">Ana içeriğe geç</a>
+<main class="admin-shell" id="main-content" tabindex="-1">
+<header class="admin-header">
+<a class="admin-brand" href="index.html"><span class="admin-mark"><img alt="" aria-hidden="true" src="assets/images/brand/tezcan-mark.webp"/></span><span><strong>Tezcan Bilgisayar</strong><small>Katalog yönetimi</small></span></a>
+<a class="back-link" href="index.html">Siteye dön</a>
+</header>
+<section class="admin-intro"><div class="eyebrow">YÖNETİCİ ALANI</div><h1>Ürün kataloğu</h1><p>Ürünleri taslakta tutabilir, hazır olduklarında yayına alabilirsin. Yalnızca aktif ürünler mağaza sayfasında görünür.</p></section>
+<section class="admin-card" hidden="" id="setupNotice"><h2>Bağlantı ayarı gerekli</h2><p>Supabase yapılandırması yüklenemedi. Site yöneticisi bağlantı ayarlarını kontrol etmeli.</p></section>
+<section class="admin-card login-card" id="loginPanel">
+<h2>Yönetici girişi</h2><p class="muted">Bu ekranda yeni hesap oluşturulamaz. Yetkili kullanıcı hesabıyla giriş yap.</p>
+<form class="form-grid" id="loginForm">
+<div class="field"><label for="adminEmail">E-posta</label><input autocomplete="username" id="adminEmail" name="email" required="" type="email"/></div>
+<div class="field"><label for="adminPassword">Şifre</label><input autocomplete="current-password" id="adminPassword" name="password" required="" type="password"/></div>
+<button class="primary-button" type="submit">Giriş yap</button>
+</form>
+<p aria-live="polite" class="form-message" id="loginMessage" role="status"></p>
+</section>
+<section class="admin-card access-card" hidden="" id="accessDenied"><h2>Bu hesap yetkili değil</h2><p>Bu kullanıcıya Supabase tarafında katalog yöneticisi rolü tanımlanmamış.</p><button class="secondary-button" id="deniedSignOut" type="button">Çıkış yap</button></section>
+<section hidden="" id="adminApp">
+<div class="session-bar"><span id="adminIdentity"></span><button class="secondary-button" id="signOut" type="button">Çıkış yap</button></div>
+<p aria-live="polite" class="form-message" id="adminMessage" role="status"></p>
+<nav aria-label="Yönetim bölümleri" class="admin-nav">
+<button aria-current="page" class="admin-nav-item" data-admin-tab="overview" type="button">Genel bakış</button>
+<button class="admin-nav-item" data-admin-tab="products" type="button">Ürünler</button>
+<button class="admin-nav-item" data-admin-tab="product-form" type="button">Ürün ekle</button>
+<button class="admin-nav-item" data-admin-tab="categories" type="button">Kategoriler</button>
+</nav>
+<div class="admin-workspace">
+<section class="admin-panel" data-admin-panel="overview">
+<div class="panel-heading"><div><span class="eyebrow">KATALOG ÖZETİ</span><h2>Genel bakış</h2><p>Ürün durumunu görüntüle ve sık kullandığın işlemlere geç.</p></div><button class="primary-button" data-admin-tab="product-form" type="button">＋ Ürün ekle</button></div>
+<section aria-label="Katalog özeti" class="inventory-overview">
+<button class="overview-card" data-overview-filter="all" type="button"><span>Toplam ürün</span><strong id="overviewTotal">0</strong><small>Katalogdaki tüm ürünler</small></button>
+<button class="overview-card is-live" data-overview-filter="active" type="button"><span>Yayında</span><strong id="overviewActive">0</strong><small>Sitede görünen ürünler</small></button>
+<button class="overview-card is-draft" data-overview-filter="draft" type="button"><span>Taslak</span><strong id="overviewDraft">0</strong><small>Henüz yayında değil</small></button>
+<button class="overview-card is-low" data-overview-filter="low" type="button"><span>Az stok</span><strong id="overviewLow">0</strong><small>1–5 adet kalan</small></button>
+<button class="overview-card is-out" data-overview-filter="out" type="button"><span>Stokta yok</span><strong id="overviewOut">0</strong><small>Stok adedi sıfır</small></button>
+</section>
+<div class="admin-quick-links">
+<button data-admin-tab="products" type="button"><strong>Ürün kataloğunu yönet</strong><span>Ürün ara, stok güncelle veya yayına al <b aria-hidden="true">→</b></span></button>
+<button data-admin-tab="categories" type="button"><strong>Kategorileri düzenle</strong><span>Kategori bilgilerini ve görünürlüğünü ayarla <b aria-hidden="true">→</b></span></button>
+</div>
+</section>
+<section class="admin-panel" data-admin-panel="product-form" hidden="">
+<section class="admin-card">
+<div class="card-heading"><div><span class="eyebrow">ÜRÜN</span><h2 id="productFormTitle">Ürün ekle</h2></div><button class="text-button" id="resetProductForm" type="button">Yeni ürün</button></div>
+<form class="form-grid" id="productForm">
+<input id="productId" type="hidden"/>
+<div class="field"><label for="productName">Ürün adı</label><input id="productName" maxlength="180" required=""/></div>
+<div class="field"><label for="productSlug">Adres kısa adı</label><input id="productSlug" maxlength="180" pattern="[a-z0-9-]+" required=""/></div>
+<div class="field"><label for="productCategory">Kategori</label><select id="productCategory" required=""></select></div>
+<div class="field"><label for="productBrand">Marka seç veya yaz</label><input autocomplete="off" id="productBrand" list="productBrandOptions" maxlength="100" placeholder="Örn. Corsair"/><datalist id="productBrandOptions"></datalist><small>Listeden seçebilir veya yeni bir marka yazabilirsin.</small></div>
+<section aria-live="polite" class="category-attributes field-wide" hidden="" id="categoryAttributeSection"><div class="attribute-heading"><span class="eyebrow">KATEGORİYE ÖZEL</span><h3 id="categoryAttributeTitle">Teknik özellikler</h3><p id="categoryAttributeHint">Önce kategori seç; ilgili özellik alanları burada açılacak.</p></div><div class="attribute-fields" id="productAttributeFields"></div></section>
+<div class="field"><label for="productModel">Model</label><input id="productModel" maxlength="140"/></div>
+<div class="field"><label for="productSku">Stok kodu (SKU)</label><input id="productSku" maxlength="100"/></div>
+<div class="field field-wide"><label for="productDescription">Açıklama</label><textarea id="productDescription" maxlength="2000" rows="3"></textarea></div>
+<div class="field"><label for="productPrice">Fiyat (₺, isteğe bağlı)</label><input id="productPrice" inputmode="decimal" min="0" step="0.01" type="number"/></div>
+<div class="field"><label for="productStock">Stok adedi (isteğe bağlı)</label><input id="productStock" inputmode="numeric" min="0" step="1" type="number"/></div>
+<div class="field field-wide"><label for="productImageFile">Ürün fotoğrafı</label><div class="image-upload"><label class="image-dropzone" for="productImageFile" id="productImageDropzone"><input accept="image/jpeg,image/png,image/webp,image/avif" hidden="" id="productImageFile" type="file"/><span class="image-preview" id="productImagePreview"><span>＋</span></span><span><strong id="imageUploadTitle">Fotoğraf seç veya buraya bırak</strong><small>JPG, PNG, WEBP veya AVIF · en fazla 5 MB</small></span></label><button class="secondary-button image-remove" hidden="" id="removeProductImage" type="button">Fotoğrafı kaldır</button></div><input id="productImage" type="hidden"/></div>
+<div class="field"><label for="productSortOrder">Sıralama</label><input id="productSortOrder" min="0" step="1" type="number" value="0"/></div>
+<fieldset class="field field-wide product-merchandising"><legend>Ana sayfa vitrini</legend><label><input id="productIsBestseller" type="checkbox"/> Çok satanlarda göster</label><label><input id="productIsCampaign" type="checkbox"/> Kampanyalarda göster</label></fieldset>
+<div class="field field-wide"><label for="productSearchTerms">Arama kelimeleri</label><input id="productSearchTerms" placeholder="ör. ekran kartı, gpu, gaming"/><small>Virgülle ayır.</small></div>
+<div class="field"><label for="productStatus">Durum</label><select id="productStatus"><option value="draft">Taslak</option><option value="active">Yayında</option></select></div>
+<div class="field field-wide"><button class="primary-button" id="saveProduct" type="submit">Ürünü kaydet</button></div>
+</form>
+</section>
+</section>
+<section class="admin-panel" data-admin-panel="categories" hidden="">
+<div class="admin-columns">
+<section class="admin-card">
+<div class="card-heading"><div><span class="eyebrow">KATEGORİ</span><h2 id="categoryFormTitle">Kategori ekle</h2></div><button class="text-button" id="resetCategoryForm" type="button">Yeni kategori</button></div>
+<form class="form-grid" id="categoryForm">
+<input id="categoryOriginalId" type="hidden"/>
+<div class="field"><label for="categoryId">Kısa ad</label><input id="categoryId" maxlength="60" pattern="[a-z0-9-]+" required=""/></div>
+<div class="field"><label for="categoryName">Kategori adı</label><input id="categoryName" maxlength="120" required=""/></div>
+<div class="field field-wide"><label for="categoryDescription">Açıklama</label><textarea id="categoryDescription" rows="2"></textarea></div>
+<div class="field"><label for="categoryIcon">Simge kodu</label><input id="categoryIcon" pattern="fa-[a-z0-9-]+" required="" value="fa-box"/></div>
+<div class="field"><label for="categoryTone">Renk</label><select id="categoryTone"><option value="blue">Mavi</option><option value="green">Yeşil</option><option value="purple">Mor</option><option value="orange">Turuncu</option></select></div>
+<div class="field"><label for="categorySortOrder">Sıralama</label><input id="categorySortOrder" min="0" step="1" type="number" value="0"/></div>
+<div class="field"><label for="categorySearchTerms">Arama kelimeleri</label><input id="categorySearchTerms" placeholder="cpu, processor"/></div>
+<label class="check-field field-wide"><input checked="" id="categoryActive" type="checkbox"/> Sitede göster</label>
+<div class="field field-wide"><button class="primary-button" id="saveCategory" type="submit">Kategoriyi kaydet</button></div>
+</form>
+</section>
+<section class="admin-card list-card"><div class="card-heading"><div><span class="eyebrow">KATALOG</span><h2>Kategoriler</h2></div><span class="list-count" id="categoryCount">0 kategori</span></div><div class="category-list" id="categoryRows"></div></section>
+</div>
+</section>
+<section class="admin-panel" data-admin-panel="products" hidden="">
+<section class="admin-card list-card">
+<div class="card-heading"><div><span class="eyebrow">KATALOG</span><h2>Ürünler</h2></div><span class="list-count" id="productCount">0 ürün</span></div>
+<div class="product-list-tools"><label for="productListSearch">Ürün ara</label><input id="productListSearch" placeholder="Ürün adı, marka veya stok kodu" type="search"/><select aria-label="Kategoriye göre filtrele" id="productListCategory"><option value="all">Tüm kategoriler</option></select><select aria-label="Ürün veya stok durumuna göre filtrele" id="productListStatus"><option value="all">Tüm durumlar</option><option value="active">Yayında</option><option value="draft">Taslak</option><option value="low">Az stok (1–5)</option><option value="out">Stokta yok</option></select></div>
+<div class="catalog-tools"><div><strong>Toplu ürün aktarımı</strong><small>CSV dosyasıyla ürün ekle veya güncelle. Önce dosya kontrol edilir.</small></div><div class="catalog-tool-actions"><button class="secondary-button" id="exportProducts" type="button">CSV dışa aktar</button><label class="secondary-button file-button" for="importProductsFile">CSV dosyası seç</label><input accept=".csv,text/csv" hidden="" id="importProductsFile" type="file"/></div></div>
+<p aria-live="polite" class="form-message" id="importMessage" role="status"></p>
+<div class="table-wrap"><table><thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok · hızlı düzenle</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="productRows"></tbody></table></div><p class="empty-list" hidden="" id="emptyProducts">Henüz ürün eklenmemiş.</p>
+</section>
+</section>
+</div>
+</section>
+</main>
+<script src="assets/js/site-shell.js"></script><script defer="" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer="" src="assets/js/config/supabase-config.js"></script>
+<script defer="" src="assets/js/account-indicator.js"></script>
+<script defer="" src="assets/js/pages/category-attributes.js"></script>
+<script defer="" src="assets/js/pages/catalog-admin.js"></script>
 </body>
 </html>
