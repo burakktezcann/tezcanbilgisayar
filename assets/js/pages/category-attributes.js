@@ -14,7 +14,10 @@ window.PRODUCT_ATTRIBUTE_DEFINITIONS = {
     { key: 'form_factor', label: 'Anakart boyutu', type: 'select', options: ['ATX', 'Micro-ATX', 'Mini-ITX', 'E-ATX', 'Diğer'] },
     { key: 'memory_type', label: 'Bellek türü', type: 'select', options: ['DDR4', 'DDR5'] },
     { key: 'memory_slots', label: 'Bellek yuvası', type: 'number', min: 1, step: 1 },
-    { key: 'm2_slots', label: 'M.2 yuvası', type: 'number', min: 0, step: 1 }
+    { key: 'max_memory_gb', label: 'Azami RAM kapasitesi', type: 'number', unit: 'GB', min: 1, step: 1 },
+    { key: 'max_memory_speed_mts', label: 'Azami bellek hızı', type: 'number', unit: 'MT/s', min: 1, step: 1 },
+    { key: 'm2_slots', label: 'M.2 yuvası', type: 'number', min: 0, step: 1 },
+    { key: 'sata_ports', label: 'SATA bağlantı sayısı', type: 'number', min: 0, step: 1 }
   ] },
   ram: { title: 'RAM özellikleri', fields: [
     { key: 'capacity_gb', label: 'Toplam kapasite', type: 'number', unit: 'GB', required: true, min: 1, step: 1 },
@@ -30,7 +33,8 @@ window.PRODUCT_ATTRIBUTE_DEFINITIONS = {
     { key: 'memory_type', label: 'Bellek türü', type: 'select', options: ['GDDR6', 'GDDR6X', 'GDDR7', 'Diğer'] },
     { key: 'length_mm', label: 'Kart uzunluğu', type: 'number', unit: 'mm', min: 1, step: 1 },
     { key: 'tdp_w', label: 'Güç tüketimi', type: 'number', unit: 'W', min: 1, step: 1 },
-    { key: 'recommended_psu_w', label: 'Önerilen PSU', type: 'number', unit: 'W', min: 1, step: 1 }
+    { key: 'recommended_psu_w', label: 'Önerilen PSU', type: 'number', unit: 'W', min: 1, step: 1 },
+    { key: 'power_connector', label: 'Güç konektörü', type: 'text', placeholder: 'Örn. 2×8-pin, 12V-2x6' }
   ] },
   disk: { title: 'Depolama özellikleri', fields: [
     { key: 'drive_type', label: 'Depolama türü', type: 'select', required: true, options: ['NVMe SSD', 'SATA SSD', 'Sabit disk (HDD)', 'Harici disk', 'USB bellek', 'Diğer'] },
@@ -52,7 +56,8 @@ window.PRODUCT_ATTRIBUTE_DEFINITIONS = {
     { key: 'length_mm', label: 'PSU uzunluğu', type: 'number', unit: 'mm', min: 1, step: 1 },
     { key: 'efficiency', label: 'Verimlilik sertifikası', type: 'select', options: ['80+ White', '80+ Bronze', '80+ Silver', '80+ Gold', '80+ Platinum', '80+ Titanium'] },
     { key: 'modular', label: 'Kablo yapısı', type: 'select', options: ['Modüler', 'Yarı modüler', 'Sabit kablo'] },
-    { key: 'form_factor', label: 'Güç kaynağı boyutu', type: 'select', options: ['ATX', 'SFX', 'SFX-L', 'Diğer'] }
+    { key: 'form_factor', label: 'Güç kaynağı boyutu', type: 'select', options: ['ATX', 'SFX', 'SFX-L', 'Diğer'] },
+    { key: 'pcie_power_connectors', label: 'Ekran kartı güç bağlantıları', type: 'text', placeholder: 'Örn. 2×8-pin, 12V-2x6' }
   ] },
   cooling: { title: 'İşlemci soğutucu özellikleri', fields: [
     { key: 'cooler_type', label: 'Soğutma türü', type: 'select', options: ['Hava soğutma', 'Sıvı soğutma', 'Diğer'] },

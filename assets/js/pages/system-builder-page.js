@@ -456,6 +456,129 @@ async function loadBuilderCatalog() {
   }
 }
 
+// Tri-state compatibility engine: only proven conflicts are marked incompatible.
+// Missing catalog attributes stay "unknown" and never silently exclude a component.
+function evaluateBuilderCompatibility(parts = {}) {
+  const { family, board, ram, gpu, storage, pcCase, cooler, psu } = parts;
+  const attr = product => product?._catalogProduct?.attributes || {};
+  const numeric = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
+  const make = (status, title, detail) => ({ status, title, detail });
+  const unknown = (title, detail = 'Gerekli parçalar veya teknik katalog bilgisi henüz mevcut değil.') => make('unknown', title, detail);
+  const compatible = (title, detail) => make('compatible', title, detail);
+  const incompatible = (title, detail) => make('incompatible', title, detail);
+  const warning = (title, detail) => make('warning', title, detail);
+  const checks = [];
+
+  if (!family || !board) checks.push(unknown('İşlemci ve anakart soketi', 'İşlemci ve anakart seçildiğinde soket eşleşmesi kontrol edilir.'));
+  else if (!family.socket || !board.socket) checks.push(unknown('İşlemci ve anakart soketi', 'Soket bilgisi katalogda eksik; üretici teknik sayfasından doğrula.'));
+  else if (canonicalSocket(family.socket) !== canonicalSocket(board.socket)) checks.push(incompatible('İşlemci ve anakart soketi', `${family.socket} işlemci soketi, ${board.socket} anakart soketiyle eşleşmiyor.`));
+  else checks.push(compatible('İşlemci ve anakart soketi', `${family.socket} soketleri eşleşiyor.`));
+
+  if (!family || !board) checks.push(unknown('BIOS / işlemci desteği', 'İşlemci ve anakart seçildiğinde üreticinin CPU destek listesi kontrol edilmelidir.'));
+  else if (attr(board).cpu_support_list || attr(board).bios_support) checks.push(warning('BIOS / işlemci desteği', 'Katalogda destek bilgisi mevcut; anakartın CPU destek listesi ve BIOS sürümünü satın almadan önce doğrula.'));
+  else checks.push(unknown('BIOS / işlemci desteği', 'Anakartın BIOS sürümü ve işlemci destek listesi katalogda bulunmuyor.'));
+
+  const ramType = attr(ram).memory_type || ram?.memory || '';
+  if (!board || !ram) checks.push(unknown('Anakart ve RAM nesli', 'Anakart ve RAM seçildiğinde DDR türü kontrol edilir.'));
+  else if (!board.memory || !ramType) checks.push(unknown('Anakart ve RAM nesli', 'DDR türü bilgilerinden biri eksik; ürün özelliklerini doğrula.'));
+  else if (String(board.memory).toUpperCase() !== String(ramType).toUpperCase()) checks.push(incompatible('Anakart ve RAM nesli', `${board.memory} anakart, ${ramType} bellek kitini desteklemez.`));
+  else checks.push(compatible('Anakart ve RAM nesli', `${board.memory} bellek türü eşleşiyor.`));
+
+  const memorySlots = numeric(attr(board).memory_slots);
+  const moduleCount = numeric(attr(ram).module_count);
+  if (!board || !ram) checks.push(unknown('RAM modül yuvası', 'Anakart ve RAM seçildiğinde modül sayısı kontrol edilir.'));
+  else if (memorySlots === null || moduleCount === null) checks.push(unknown('RAM modül yuvası', 'Anakartın DIMM yuva sayısı veya kit modül sayısı katalogda eksik.'));
+  else if (moduleCount > memorySlots) checks.push(incompatible('RAM modül yuvası', `${moduleCount} RAM modülü, anakartın ${memorySlots} yuvasına sığmıyor.`));
+  else checks.push(compatible('RAM modül yuvası', `${moduleCount} modül, ${memorySlots} bellek yuvasına uyuyor.`));
+
+  const ramCapacity = numeric(attr(ram).capacity_gb || ram?.capacity);
+  const boardMaxMemory = numeric(attr(board).max_memory_gb);
+  if (!board || !ram) checks.push(unknown('Azami RAM kapasitesi', 'Anakart ve RAM seçildiğinde toplam bellek kapasitesi kontrol edilir.'));
+  else if (boardMaxMemory === null || ramCapacity === null) checks.push(unknown('Azami RAM kapasitesi', 'Anakartın azami RAM kapasitesi veya kit kapasitesi katalogda eksik.'));
+  else if (ramCapacity > boardMaxMemory) checks.push(incompatible('Azami RAM kapasitesi', `${ramCapacity} GB kit, anakartın ${boardMaxMemory} GB azami kapasitesini aşıyor.`));
+  else checks.push(compatible('Azami RAM kapasitesi', `${ramCapacity} GB kit, ${boardMaxMemory} GB anakart sınırının altında.`));
+
+  const ramSpeed = numeric(attr(ram).speed_mts);
+  const boardMaxSpeed = numeric(attr(board).max_memory_speed_mts);
+  if (!board || !ram) checks.push(unknown('RAM çalışma hızı', 'Anakart ve RAM seçildiğinde bellek hızları karşılaştırılır.'));
+  else if (ramSpeed === null || boardMaxSpeed === null) checks.push(unknown('RAM çalışma hızı', 'RAM hızı veya anakartın bellek desteği katalogda eksik; XMP/EXPO ve CPU sınırını da doğrula.'));
+  else if (ramSpeed > boardMaxSpeed) checks.push(warning('RAM çalışma hızı', `${ramSpeed} MT/s kit, katalogdaki ${boardMaxSpeed} MT/s anakart değerini aşıyor; profil ve işlemci desteğini doğrula.`));
+  else checks.push(compatible('RAM çalışma hızı', `${ramSpeed} MT/s, katalogdaki ${boardMaxSpeed} MT/s değerini aşmıyor.`));
+
+  const boardForm = board?.form || '';
+  const caseSupports = pcCase?.supports || [];
+  if (!board || !pcCase) checks.push(unknown('Anakart ve kasa boyutu', 'Anakart ve kasa seçildiğinde form faktörü kontrol edilir.'));
+  else if (!boardForm || !caseSupports.length) checks.push(unknown('Anakart ve kasa boyutu', 'Anakart veya kasanın desteklediği form faktörü katalogda eksik.'));
+  else if (caseSupports.includes(boardForm)) checks.push(compatible('Anakart ve kasa boyutu', `${boardForm} anakart kasa tarafından destekleniyor.`));
+  else checks.push(incompatible('Anakart ve kasa boyutu', `${boardForm} anakart, bu kasanın destek listesinde bulunmuyor.`));
+
+  const gpuLength = numeric(attr(gpu).length_mm);
+  const caseGpuLimit = numeric(pcCase?.gpu);
+  if (!gpu || !pcCase) checks.push(unknown('Ekran kartı ve kasa uzunluğu', 'Ekran kartı ve kasa seçildiğinde fiziksel ölçü kontrol edilir.'));
+  else if (gpuLength === null || caseGpuLimit === null || caseGpuLimit === 0) checks.push(unknown('Ekran kartı ve kasa uzunluğu', 'Ekran kartının tam model uzunluğu veya kasanın ekran kartı boşluğu katalogda eksik.'));
+  else if (gpuLength > caseGpuLimit) checks.push(incompatible('Ekran kartı ve kasa uzunluğu', `${gpuLength} mm ekran kartı, kasanın ${caseGpuLimit} mm sınırını aşıyor.`));
+  else checks.push(compatible('Ekran kartı ve kasa uzunluğu', `${gpuLength} mm kart, ${caseGpuLimit} mm kasa sınırına uyuyor.`));
+
+  const coolerSockets = cooler?.sockets || [];
+  if (!family || !cooler) checks.push(unknown('İşlemci ve soğutucu soketi', 'İşlemci ve soğutucu seçildiğinde montaj soketi kontrol edilir.'));
+  else if (!coolerSockets.length) checks.push(unknown('İşlemci ve soğutucu soketi', 'Soğutucunun desteklediği soketler katalogda belirtilmemiş.'));
+  else if (!coolerSockets.includes(family.socket)) checks.push(incompatible('İşlemci ve soğutucu soketi', `${cooler.name} ${family.socket} soketini desteklemiyor.`));
+  else checks.push(compatible('İşlemci ve soğutucu soketi', `${family.socket} montaj desteği mevcut.`));
+
+  if (!pcCase || !cooler) checks.push(unknown('Soğutucu ve kasa boşluğu', 'Kasa ve soğutucu seçildiğinde ölçüler kontrol edilir.'));
+  else if (cooler.radiator) {
+    if (!pcCase.radiators?.length) checks.push(unknown('Soğutucu ve kasa boşluğu', 'Kasanın radyatör desteği katalogda eksik.'));
+    else if (!pcCase.radiators.includes(cooler.radiator)) checks.push(incompatible('Soğutucu ve kasa boşluğu', `${cooler.radiator} mm radyatör bu kasanın listelenen desteğinde yok.`));
+    else checks.push(compatible('Soğutucu ve kasa boşluğu', `${cooler.radiator} mm radyatör kasa desteğiyle eşleşiyor.`));
+  } else {
+    const maxHeight = numeric(pcCase.cooler);
+    const coolerHeight = numeric(cooler.height);
+    if (maxHeight === null || maxHeight === 0 || coolerHeight === null || coolerHeight === 0) checks.push(unknown('Soğutucu ve kasa boşluğu', 'Soğutucu yüksekliği veya kasa sınırı katalogda eksik.'));
+    else if (coolerHeight > maxHeight) checks.push(incompatible('Soğutucu ve kasa boşluğu', `${coolerHeight} mm soğutucu, kasanın ${maxHeight} mm sınırını aşıyor.`));
+    else checks.push(compatible('Soğutucu ve kasa boşluğu', `${coolerHeight} mm soğutucu, ${maxHeight} mm kasa sınırına uyuyor.`));
+  }
+
+  const recommendedPsu = numeric(gpu?.psuMin);
+  const psuWatts = numeric(psu?.watts);
+  if (!gpu || !psu) checks.push(unknown('Ekran kartı ve PSU gücü', 'Ekran kartı ve güç kaynağı seçildiğinde watt önerisi kontrol edilir.'));
+  else if (recommendedPsu === null || recommendedPsu === 0 || psuWatts === null || psuWatts === 0) checks.push(unknown('Ekran kartı ve PSU gücü', 'Ekran kartının önerilen PSU değeri veya PSU kapasitesi katalogda eksik.'));
+  else if (psuWatts < recommendedPsu) checks.push(warning('Ekran kartı ve PSU gücü', `${psuWatts} W PSU, ekran kartı üreticisinin ${recommendedPsu} W sistem önerisinin altında.`));
+  else checks.push(compatible('Ekran kartı ve PSU gücü', `${psuWatts} W PSU, üreticinin ${recommendedPsu} W önerisini karşılıyor.`));
+
+  const psuLength = numeric(psu?.length);
+  const psuLimit = numeric(pcCase?.psu);
+  if (!psu || !pcCase) checks.push(unknown('PSU ve kasa uzunluğu', 'PSU ve kasa seçildiğinde fiziksel ölçü kontrol edilir.'));
+  else if (psuLength === null || psuLimit === null || psuLimit === 0) checks.push(unknown('PSU ve kasa uzunluğu', 'PSU uzunluğu veya kasa PSU boşluğu katalogda eksik.'));
+  else if (psuLength > psuLimit) checks.push(incompatible('PSU ve kasa uzunluğu', `${psuLength} mm PSU, kasanın ${psuLimit} mm sınırını aşıyor.`));
+  else checks.push(compatible('PSU ve kasa uzunluğu', `${psuLength} mm PSU, ${psuLimit} mm kasa sınırına uyuyor.`));
+
+  if (!board || !storage) checks.push(unknown('Depolama bağlantısı', 'Anakart ve depolama seçildiğinde bağlantı türü kontrol edilir.'));
+  else {
+    const driveInterface = String(attr(storage).interface || storage.spec || '').toLocaleLowerCase('tr-TR');
+    const m2Slots = numeric(attr(board).m2_slots);
+    const isNvme = /nvme|m\.2/.test(driveInterface) || String(storage.spec || '').toLocaleLowerCase('tr-TR').includes('nvme');
+    const isSata = /sata/.test(driveInterface) || String(storage.spec || '').toLocaleLowerCase('tr-TR').includes('sata');
+    if (isNvme && m2Slots !== null) {
+      if (m2Slots < 1) checks.push(incompatible('Depolama bağlantısı', 'NVMe M.2 SSD için anakartta M.2 yuvası bulunmuyor.'));
+      else checks.push(compatible('Depolama bağlantısı', `Anakartta ${m2Slots} adet M.2 yuvası tanımlı.`));
+    } else if (isSata) {
+      const sataPorts = numeric(attr(board).sata_ports);
+      if (sataPorts === null) checks.push(unknown('Depolama bağlantısı', 'SATA bağlantı/port sayısı anakart kataloğunda bulunmuyor; anakart teknik sayfasından doğrula.'));
+      else if (sataPorts < 1) checks.push(incompatible('Depolama bağlantısı', 'Seçilen SATA sürücü için anakartta boş SATA bağlantısı tanımlanmamış.'));
+      else checks.push(compatible('Depolama bağlantısı', `Anakartta ${sataPorts} SATA bağlantısı tanımlı; boş port sayısını doğrula.`));
+    } else checks.push(unknown('Depolama bağlantısı', 'Depolama arayüzü veya anakart yuva bilgisi katalogda eksik.'));
+  }
+
+  const gpuConnector = attr(gpu).power_connector;
+  const psuConnectors = attr(psu).pcie_power_connectors || attr(psu).power_connectors;
+  if (!gpu || !psu) checks.push(unknown('Ekran kartı güç konektörü', 'Ekran kartı ve PSU seçildiğinde güç kablosu kontrol edilir.'));
+  else if (!gpuConnector || !psuConnectors) checks.push(unknown('Ekran kartı güç konektörü', 'GPU ve PSU güç konektörü bilgileri ürün kataloğunda henüz yok.'));
+  else if (String(psuConnectors).toLowerCase().includes(String(gpuConnector).toLowerCase())) checks.push(compatible('Ekran kartı güç konektörü', `${gpuConnector} bağlantısı PSU özelliklerinde mevcut görünüyor.`));
+  else checks.push(warning('Ekran kartı güç konektörü', `${gpuConnector} için PSU kablo/adapter desteğini üretici belgelerinden doğrula.`));
+
+  return checks;
+}
+
 const storageKey = 'tezcan-system-builder-cpu-v1';
 const brandStep = document.getElementById('brandStep');
 const familyStep = document.getElementById('familyStep');
@@ -916,31 +1039,33 @@ function renderSystemSummary() {
     return row;
   }));
 
-  const socketOk = Boolean(family && board && family.socket === board.socket);
-  const ramMemoryType = ram?._catalogProduct?.attributes?.memory_type || ram?.memory || '';
-  const ramOk = Boolean(board && ram && ramMemoryType && board.memory === ramMemoryType);
-  const boardCaseOk = Boolean(board && selectedCase && selectedCase.supports.includes(board.form));
-  const coolerSocketOk = Boolean(family && cooler && cooler.sockets.includes(family.socket));
-  const coolerCaseOk = Boolean(selectedCase && cooler && (cooler.radiator ? selectedCase.radiators.includes(cooler.radiator) : cooler.height <= selectedCase.cooler));
-  const gpuPowerOk = Boolean(gpu && psu && psu.watts >= gpu.psuMin);
-  const psuSizeOk = Boolean(selectedCase && psu && psu.length <= selectedCase.psu);
-  const checks = [
-    [socketOk, 'İşlemci ve anakart soketi', socketOk ? `${family.socket} soketi eşleşiyor.` : 'Soket eşleşmesini kontrol et.'],
-    [ramOk, 'Anakart ve bellek türü', ramOk ? `${board.memory} bellek anakartla eşleşiyor.` : 'Anakartın desteklediği DDR türünü doğrula.'],
-    [boardCaseOk, 'Anakart ve kasa boyutu', boardCaseOk ? `${board.form} anakart seçilen kasada destekleniyor.` : 'Kasa anakart form faktörünü desteklemiyor.'],
-    [coolerSocketOk, 'İşlemci ve soğutucu soketi', coolerSocketOk ? `${family.socket} soketi soğutucuyla eşleşiyor.` : 'İşlemci soketi uyumluluğunu doğrula.'],
-    [coolerCaseOk, 'Soğutucu ve kasa boşluğu', coolerCaseOk ? (cooler.radiator ? `${cooler.radiator} mm radyatör kasa listesinde destekleniyor.` : `${cooler.height} mm soğutucu, ${selectedCase.cooler} mm sınırına uyuyor.`) : 'Kasanın radyatör veya soğutucu sınırını kontrol et.'],
-    [gpuPowerOk, 'Ekran kartı ve güç kapasitesi', gpuPowerOk ? `${psu.watts} W güç kaynağı, ${gpu.psuMin} W referans önerisini karşılıyor.` : 'Güç kaynağının watt değerini gözden geçir.'],
-    [psuSizeOk, 'Güç kaynağı ve kasa boşluğu', psuSizeOk ? `${psu.length} mm PSU, kasanın ${selectedCase.psu} mm sınırına uyuyor.` : 'PSU uzunluğu seçilen kasaya uygun değil.'],
-    [null, 'Ekran kartının fiziksel ölçüsü', 'Marka/model kartına göre uzunluk değişebilir; satın alacağın kartı kasa sınırıyla karşılaştır.'],
-    [null, 'Depolama yuvası ve bağlantı', 'Seçilen anakartın M.2 yuva sayısını veya SATA bağlantılarını ürün özelliklerinden doğrula.']
-  ];
+  const checks = evaluateBuilderCompatibility({ family, board, ram, gpu, storage, pcCase: selectedCase, cooler, psu });
   const compatibilityList = document.getElementById('fullCompatibilityList');
-  compatibilityList.replaceChildren(...checks.map(([ok, title, detail]) => {
-    const item = document.createElement('article'); item.className = `compatibility-result ${ok ? 'is-ok' : 'is-warning'}`;
-    const icon = document.createElement('span'); icon.className = 'compatibility-result-icon'; icon.textContent = ok ? '✓' : '!'; icon.setAttribute('aria-hidden', 'true');
-    const copy = document.createElement('div'); const heading = document.createElement('strong'); heading.textContent = title; const note = document.createElement('small'); note.textContent = detail; copy.append(heading, note); item.append(icon, copy); return item;
+  const statusPresentation = {
+    compatible: { className: 'is-ok', icon: '✓', label: 'Uyumlu' },
+    warning: { className: 'is-warning', icon: '!', label: 'Uyarı' },
+    incompatible: { className: 'is-error', icon: '×', label: 'Uyumsuz' },
+    unknown: { className: 'is-unknown', icon: '?', label: 'Doğrulanamadı' }
+  };
+  compatibilityList.replaceChildren(...checks.map(check => {
+    const presentation = statusPresentation[check.status] || statusPresentation.unknown;
+    const item = document.createElement('article');
+    item.className = `compatibility-result ${presentation.className}`;
+    item.dataset.status = check.status;
+    const icon = document.createElement('span'); icon.className = 'compatibility-result-icon'; icon.textContent = presentation.icon; icon.setAttribute('aria-hidden', 'true');
+    const copy = document.createElement('div');
+    const heading = document.createElement('strong'); heading.textContent = check.title;
+    const note = document.createElement('small'); note.textContent = check.detail;
+    const status = document.createElement('span'); status.className = 'compatibility-result-status'; status.textContent = presentation.label;
+    copy.append(heading, note, status); item.append(icon, copy); return item;
   }));
+  const counts = checks.reduce((result, check) => { result[check.status] = (result[check.status] || 0) + 1; return result; }, {});
+  const compatibilityHeading = document.querySelector('.compatibility-heading');
+  if (compatibilityHeading) {
+    let summary = compatibilityHeading.querySelector('.compatibility-summary');
+    if (!summary) { summary = document.createElement('p'); summary.className = 'compatibility-summary'; compatibilityHeading.append(summary); }
+    summary.textContent = `${counts.compatible || 0} uyumlu · ${counts.warning || 0} uyarı · ${counts.incompatible || 0} uyumsuz · ${counts.unknown || 0} doğrulanamayan kontrol`;
+  }
 }
 function showFamilies() {
   const list = processorFamilies[selection.brand] || [];
@@ -1131,6 +1256,7 @@ function renderGraphicsCards() {
     const series = document.createElement('span'); series.textContent = `${card.series} · üretici model ailesi`;
     const chip = document.createElement('span'); chip.className = 'model-chip'; chip.textContent = selection.gpuBrand;
     if (card._catalogProduct) { button.append(productVisual(card._catalogProduct)); button.disabled = card._catalogProduct.stock === 0; }
+    if (!Number(card._catalogProduct?.attributes?.length_mm)) { const warning = document.createElement('span'); warning.className = 'model-warning'; warning.textContent = 'Kart uzunluğu eksik · kasa uyumu doğrulanamıyor'; button.append(warning); }
     button.append(name, series, chip);
     if (card._catalogProduct) appendProductPrice(button, card._catalogProduct);
     return button;
@@ -1171,7 +1297,7 @@ function renderStorageProducts() {
 function renderCases() {
   const board = getMotherboard();
   if (!board) return;
-  const compatible = pcCases.filter(item => item.supports.includes(board.form));
+  const compatible = pcCases.filter(item => !item.supports.length || !board.form || item.supports.includes(board.form));
   document.getElementById('caseBoardLabel').textContent = `${board.name} · ${board.form}`;
   document.getElementById('caseCount').textContent = `${compatible.length} uyumlu örnek kasa · ${board.form} anakart desteği`;
   const query = caseSearch.value.trim().toLocaleLowerCase('tr-TR');
@@ -1187,9 +1313,10 @@ function renderCases() {
     const name = document.createElement('strong'); name.className = 'case-name'; name.textContent = item.name;
     const note = document.createElement('span'); note.className = 'case-note'; note.textContent = item.note;
     const tags = document.createElement('span'); tags.className = 'motherboard-badges';
-    [`GPU ${item.gpu} mm`, `Soğutucu ${item.cooler} mm`, `PSU ${item.psu} mm`].forEach(label => { const tag = document.createElement('span'); tag.textContent = label; tags.append(tag); });
-    const support = document.createElement('span'); support.className = 'case-note'; support.textContent = `Anakart desteği: ${item.supports.join(' · ')}`;
+    [`GPU ${item.gpu || 'bilinmiyor'} mm`, `Soğutucu ${item.cooler || 'bilinmiyor'} mm`, `PSU ${item.psu || 'bilinmiyor'} mm`].forEach(label => { const tag = document.createElement('span'); tag.textContent = label; tags.append(tag); });
+    const support = document.createElement('span'); support.className = 'case-note'; support.textContent = item.supports.length ? `Anakart desteği: ${item.supports.join(' · ')}` : 'Anakart desteği katalogda eksik · üretici sayfasından doğrula';
     if (item._catalogProduct) { button.append(productVisual(item._catalogProduct)); button.disabled = item._catalogProduct.stock === 0; }
+    if (!item.gpu || !item.cooler || !item.psu || !item.supports.length) { const warning = document.createElement('span'); warning.className = 'model-warning'; warning.textContent = 'Bazı kasa ölçüleri eksik; satın almadan önce doğrula'; button.append(warning); }
     button.append(name, note, tags, support);
     if (item._catalogProduct) appendProductPrice(button, item._catalogProduct);
     const source = document.createElement('a'); source.className = 'board-source'; source.href = item.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Üretici özellikleri ↗';
@@ -1201,7 +1328,7 @@ function renderCases() {
 }
 function renderCpuCoolers() {
   const family = getFamily(); const selectedCase = getCase();
-  const compatible = family && selectedCase ? cpuCoolers.filter(item => item.sockets.includes(family.socket) && (item.radiator ? selectedCase.radiators.includes(item.radiator) : item.height <= selectedCase.cooler)) : [];
+  const compatible = family && selectedCase ? cpuCoolers.filter(item => (!item.sockets.length || item.sockets.includes(family.socket)) && (item.radiator ? (!selectedCase.radiators.length || selectedCase.radiators.includes(item.radiator)) : (!item.height || !selectedCase.cooler || item.height <= selectedCase.cooler))) : [];
   const query = coolerSearch.value.trim().toLocaleLowerCase('tr-TR');
   const matches = compatible.filter(item => `${item.name} ${item.type} ${item.spec}`.toLocaleLowerCase('tr-TR').includes(query));
   coolerChoices.replaceChildren(...matches.map(item => {
@@ -1211,6 +1338,7 @@ function renderCpuCoolers() {
     const type = document.createElement('span'); type.className = 'cooler-type'; type.textContent = item.type;
     const spec = document.createElement('small'); spec.textContent = `${item.spec} · ${family.socket}`;
     if (item._catalogProduct) { button.append(productVisual(item._catalogProduct)); button.disabled = item._catalogProduct.stock === 0; }
+    if (!item.sockets.length || (!item.radiator && !item.height)) { const warning = document.createElement('span'); warning.className = 'model-warning'; warning.textContent = 'Soğutucu uyumluluk verisi eksik · doğrula'; button.append(warning); }
     button.append(name, type, spec);
     if (item._catalogProduct) appendProductPrice(button, item._catalogProduct);
     const source = document.createElement('a'); source.className = 'board-source'; source.href = item.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Üretici özellikleri ↗';
@@ -1223,9 +1351,9 @@ function renderPowerSupplies() {
   const gpu = getGraphicsCard();
   const selectedCase = getCase();
   if (!gpu || !selectedCase) return;
-  const compatible = powerSupplies.filter(item => item.watts >= gpu.psuMin && item.length <= selectedCase.psu);
+  const compatible = powerSupplies.filter(item => (!item.length || !selectedCase.psu || item.length <= selectedCase.psu));
   document.getElementById('psuGpuLabel').textContent = `${gpu.name} · üretici önerisi en az ${gpu.psuMin} W`;
-  document.getElementById('psuCount').textContent = `${compatible.length} uygun örnek · ${gpu.psuMin} W ve üzeri · kasa PSU sınırı ${selectedCase.psu} mm`;
+  document.getElementById('psuCount').textContent = `${compatible.length} ürün · ${gpu.psuMin ? `${gpu.psuMin} W üretici önerisi` : 'PSU önerisi doğrulanamadı'} · kasa PSU sınırı ${selectedCase.psu || 'bilinmiyor'} mm`;
   const query = psuSearch.value.trim().toLocaleLowerCase('tr-TR');
   const matches = compatible.filter(item => `${item.name} ${item.spec} ${item.watts} W`.toLocaleLowerCase('tr-TR').includes(query));
   psuChoices.replaceChildren(...matches.map(item => {
@@ -1239,6 +1367,7 @@ function renderPowerSupplies() {
     const name = document.createElement('strong'); name.className = 'psu-name'; name.textContent = item.name;
     const watts = document.createElement('span'); watts.className = 'psu-watts'; watts.textContent = `${item.watts} W · ${item.length} mm uzunluk`;
     const spec = document.createElement('span'); spec.className = 'psu-spec'; spec.textContent = item.spec;
+    if (item.watts && gpu.psuMin && item.watts < gpu.psuMin) { const warning = document.createElement('span'); warning.className = 'model-warning'; warning.textContent = `Üretici önerisi ${gpu.psuMin} W; bu PSU ${item.watts} W`; button.append(warning); }
     if (item._catalogProduct) { button.append(productVisual(item._catalogProduct)); button.disabled = item._catalogProduct.stock === 0; }
     button.append(name, watts, spec);
     if (item._catalogProduct) appendProductPrice(button, item._catalogProduct);
