@@ -1,14 +1,15 @@
 /* Category-specific product fields. Add or refine a category here without changing the database schema. */
 window.PRODUCT_ATTRIBUTE_DEFINITIONS = {
   cpu: { title: 'İşlemci özellikleri', fields: [
-    { key: 'socket', label: 'Soket', type: 'select', required: true, options: ['AM4', 'AM5', 'LGA 1700', 'LGA 1851', 'Diğer'] },
+    { key: 'socket', label: 'Soket', type: 'select', required: true, options: ['AM4', 'AM5', 'LGA1700', 'LGA1851', 'Diğer'] },
+    { key: 'family', label: 'İşlemci ailesi', type: 'text', required: true, placeholder: 'Örn. Core i5, Core Ultra 7, Ryzen 7' },
     { key: 'cores', label: 'Çekirdek sayısı', type: 'number', min: 1, step: 1 },
     { key: 'threads', label: 'İş parçacığı', type: 'number', min: 1, step: 1 },
     { key: 'boost_ghz', label: 'En yüksek frekans', type: 'number', unit: 'GHz', min: 0, step: 0.1 },
     { key: 'tdp_w', label: 'TDP', type: 'number', unit: 'W', min: 0, step: 1 }
   ] },
   motherboard: { title: 'Anakart özellikleri', fields: [
-    { key: 'socket', label: 'İşlemci soketi', type: 'select', options: ['AM4', 'AM5', 'LGA 1700', 'LGA 1851', 'Diğer'] },
+    { key: 'socket', label: 'İşlemci soketi', type: 'select', options: ['AM4', 'AM5', 'LGA1700', 'LGA1851', 'Diğer'] },
     { key: 'chipset', label: 'Yonga seti', type: 'text' },
     { key: 'form_factor', label: 'Anakart boyutu', type: 'select', options: ['ATX', 'Micro-ATX', 'Mini-ITX', 'E-ATX', 'Diğer'] },
     { key: 'memory_type', label: 'Bellek türü', type: 'select', options: ['DDR4', 'DDR5'] },
@@ -28,7 +29,8 @@ window.PRODUCT_ATTRIBUTE_DEFINITIONS = {
     { key: 'memory_gb', label: 'Bellek kapasitesi', type: 'number', unit: 'GB', min: 1, step: 1 },
     { key: 'memory_type', label: 'Bellek türü', type: 'select', options: ['GDDR6', 'GDDR6X', 'GDDR7', 'Diğer'] },
     { key: 'length_mm', label: 'Kart uzunluğu', type: 'number', unit: 'mm', min: 1, step: 1 },
-    { key: 'tdp_w', label: 'Güç tüketimi', type: 'number', unit: 'W', min: 1, step: 1 }
+    { key: 'tdp_w', label: 'Güç tüketimi', type: 'number', unit: 'W', min: 1, step: 1 },
+    { key: 'recommended_psu_w', label: 'Önerilen PSU', type: 'number', unit: 'W', min: 1, step: 1 }
   ] },
   disk: { title: 'Depolama özellikleri', fields: [
     { key: 'drive_type', label: 'Depolama türü', type: 'select', required: true, options: ['NVMe SSD', 'SATA SSD', 'Sabit disk (HDD)', 'Harici disk', 'USB bellek', 'Diğer'] },
@@ -40,10 +42,14 @@ window.PRODUCT_ATTRIBUTE_DEFINITIONS = {
     { key: 'form_factor', label: 'Kasa boyutu', type: 'select', options: ['Mid Tower', 'Full Tower', 'Mini Tower', 'Mini-ITX', 'Diğer'] },
     { key: 'board_support', label: 'Anakart desteği', type: 'text', placeholder: 'Örn. ATX, Micro-ATX' },
     { key: 'gpu_clearance_mm', label: 'Maksimum ekran kartı uzunluğu', type: 'number', unit: 'mm', min: 1, step: 1 },
+    { key: 'cpu_cooler_clearance_mm', label: 'Maksimum işlemci soğutucu yüksekliği', type: 'number', unit: 'mm', min: 1, step: 1 },
+    { key: 'psu_clearance_mm', label: 'Maksimum PSU uzunluğu', type: 'number', unit: 'mm', min: 1, step: 1 },
+    { key: 'radiator_support', label: 'Desteklenen radyatör boyları', type: 'text', placeholder: 'Örn. 120, 240, 280, 360' },
     { key: 'fan_count', label: 'Dahil fan sayısı', type: 'number', unit: 'adet', min: 0, step: 1 }
   ] },
   psu: { title: 'Güç kaynağı özellikleri', fields: [
     { key: 'power_w', label: 'Güç', type: 'number', unit: 'W', required: true, min: 1, step: 1 },
+    { key: 'length_mm', label: 'PSU uzunluğu', type: 'number', unit: 'mm', min: 1, step: 1 },
     { key: 'efficiency', label: 'Verimlilik sertifikası', type: 'select', options: ['80+ White', '80+ Bronze', '80+ Silver', '80+ Gold', '80+ Platinum', '80+ Titanium'] },
     { key: 'modular', label: 'Kablo yapısı', type: 'select', options: ['Modüler', 'Yarı modüler', 'Sabit kablo'] },
     { key: 'form_factor', label: 'Güç kaynağı boyutu', type: 'select', options: ['ATX', 'SFX', 'SFX-L', 'Diğer'] }

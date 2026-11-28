@@ -168,3 +168,27 @@
   .model-grid,.motherboard-grid,.ram-grid,.case-grid,.cooler-grid,.psu-grid{grid-template-columns:1fr;max-height:none;overflow:visible}
   .model-card,.motherboard-card,.ram-card,.case-card,.cooler-card,.psu-card{padding:12px}
 }
+
+/* Catalog-backed product imagery in picker cards and the live system summary. */
+.builder-product-visual{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:104px;min-height:104px;overflow:hidden;border:1px solid #edf0f5;border-radius:9px;background:linear-gradient(145deg,#f8fafc,#eef2f7);color:#53627a}
+.builder-product-visual img{display:block;width:100%;height:100%;padding:7px;object-fit:contain;background:#fff}
+.builder-product-visual.is-fallback{flex-direction:column;padding:10px;text-align:center;background:linear-gradient(145deg,#f7f9fc,#edf2f8)}
+.builder-product-brand{max-width:100%;overflow:hidden;color:#52647c;font-size:.7rem;font-weight:850;letter-spacing:.08em;text-overflow:ellipsis;text-transform:uppercase;white-space:nowrap}
+.builder-product-model{display:-webkit-box;max-width:100%;overflow:hidden;color:#68778d;font-size:.62rem;line-height:1.35;text-align:center;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.builder-product-visual.is-compact{flex:0 0 54px;width:54px;height:54px;min-height:54px;border-radius:8px}
+.builder-product-visual.is-compact img{padding:3px}
+.builder-product-visual.is-compact .builder-product-brand{font-size:.52rem;letter-spacing:0}
+.builder-product-visual.is-compact .builder-product-model{display:none}
+.builder-product-price{display:block;margin-top:3px;color:#155eaa;font-size:.68rem;font-weight:800}
+.model-card .builder-product-visual{margin-bottom:3px}
+.motherboard-choice .builder-product-visual,.ram-choice .builder-product-visual,.case-choice .builder-product-visual,.cooler-choice .builder-product-visual,.psu-choice .builder-product-visual{margin-bottom:3px}
+.summary-part-visual{display:flex;flex:0 0 46px;align-items:center;justify-content:center;width:46px;height:46px;overflow:hidden;border:1px solid #e9edf4;border-radius:9px;background:#f7f9fc;color:#53627a}
+.summary-part-visual .builder-product-visual{width:100%;height:100%;min-height:0;border:0;border-radius:8px}
+.summary-part-icon-glyph{font-size:1.1rem;font-weight:700}
+.summary-part-copy{min-width:0}
+.full-summary-row{align-items:center}
+.full-summary-row>.builder-product-visual{flex:0 0 64px;width:64px;height:64px;min-height:64px}
+@media(max-width:720px){.builder-product-visual{height:90px;min-height:90px}.summary-part-visual{flex-basis:40px;width:40px;height:40px}.full-summary-row>.builder-product-visual{flex-basis:54px;width:54px;height:54px;min-height:54px}}
+.builder-product-stock{display:inline-block;margin-top:2px;color:#64748b;font-size:.58rem;font-weight:700}
+.builder-product-stock.is-out{color:#b42318}
+.model-card:disabled,.motherboard-choice:disabled,.ram-choice:disabled,.case-choice:disabled,.cooler-choice:disabled,.psu-choice:disabled{cursor:not-allowed;opacity:.55}

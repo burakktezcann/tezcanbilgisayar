@@ -276,6 +276,186 @@ const powerSupplies = [
   { id: 'corsair-rm1200x-shift', name: 'CORSAIR RM1200x SHIFT', watts: 1200, length: 180, spec: '80 PLUS Gold · ATX 3.1 · yandan bağlantılar', url: 'https://www.corsair.com/us/en/p/psu/cp-9020254-na/rm1200x-shift-fully-modular-atx-power-supply-cp-9020254-na' }
 ];
 
+// The builder's selectable parts are hydrated from the same catalog used by the store/admin.
+// The legacy arrays below are retained only as a migration map for saved selections and as an offline fallback.
+const legacyBuilderData = {
+  families: Object.values(processorFamilies).flat(),
+  motherboards: Object.values(motherboardsBySocket).flat(),
+  ram: Object.values(ramKitsByType).flat(),
+  gpu: Object.values(graphicsCards).flat(),
+  storage: Object.values(storageProducts).flat(),
+  cases: [...pcCases], coolers: [...cpuCoolers], psus: [...powerSupplies]
+};
+let builderCatalogProducts = [];
+let builderCatalogSource = 'fallback';
+const normalizeBuilderText = value => String(value ?? '').trim().toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+const slugBuilderValue = value => normalizeBuilderText(value).replace(/\s+/g, '-');
+const canonicalSocket = value => String(value || '').toUpperCase().replace(/\s+/g, '');
+function findLegacyItem(items, product, keys = ['name']) {
+  const targetValues = [product.name, product.model, product.sku].filter(Boolean).map(normalizeBuilderText);
+  return items.find(item => keys.some(key => targetValues.includes(normalizeBuilderText(item[key])))) || null;
+}
+function preserveLegacyId(items, product, keys = ['name']) {
+  return findLegacyItem(items, product, keys)?.id || product.id;
+}
+function catalogProductImage(product) {
+  const value = String(product?.image || '').trim();
+  if (/^assets\/products\/[A-Za-z0-9._/-]+$/.test(value) && !value.includes('..')) return value;
+  if (/^https:\/\/[A-Za-z0-9.-]+\/storage\/v1\/object\/public\/product-images\/[A-Za-z0-9._/-]+$/.test(value)) return value;
+  return '';
+}
+function productVisual(product, compact = false) {
+  const visual = document.createElement('span');
+  visual.className = `builder-product-visual${compact ? ' is-compact' : ''}${catalogProductImage(product) ? '' : ' is-fallback'}`;
+  visual.setAttribute('aria-hidden', 'true');
+  const brand = document.createElement('span'); brand.className = 'builder-product-brand';
+  const rawBrand = String(product?.brand || '').trim();
+  brand.textContent = (rawBrand.length < 3 || rawBrand.toLocaleLowerCase('tr-TR') === 'cooler' ? String(product?.name || 'TEZCAN').split(/\s+/).slice(0, 2).join(' ') : rawBrand || product?.name || 'TEZCAN').slice(0, 22);
+  const model = document.createElement('small'); model.className = 'builder-product-model';
+  model.textContent = String(product?.model || product?.name || 'Ürün görseli').slice(0, 52);
+  const imagePath = catalogProductImage(product);
+  if (imagePath) {
+    const image = document.createElement('img');
+    image.src = imagePath; image.alt = ''; image.loading = 'lazy'; image.decoding = 'async';
+    image.addEventListener('error', () => { image.remove(); visual.classList.add('is-fallback'); visual.append(brand, model); }, { once: true });
+    visual.append(image);
+  } else visual.append(brand, model);
+  return visual;
+}
+function appendProductPrice(parent, product) {
+  if (product?.price !== null && product?.price !== undefined && product.price !== '' && Number.isFinite(Number(product.price))) {
+    const price = document.createElement('span'); price.className = 'builder-product-price';
+    const currency = /^[A-Z]{3}$/.test(product.currency || '') ? product.currency : 'TRY';
+    price.textContent = new Intl.NumberFormat('tr-TR', { style: 'currency', currency }).format(Number(product.price));
+    parent.append(price);
+  }
+  if (Number.isInteger(product?.stock)) {
+    const stock = document.createElement('span'); stock.className = `builder-product-stock${product.stock === 0 ? ' is-out' : ''}`;
+    stock.textContent = product.stock === 0 ? 'Stokta yok' : `Stok: ${product.stock}`;
+    parent.append(stock);
+  }
+}
+function setSummaryVisual(slot, product) {
+  const target = document.querySelector(`[data-summary-visual="${slot}"]`);
+  if (!target) return;
+  target.replaceChildren();
+  if (product) target.append(productVisual(product, true));
+  else { const icon = document.createElement('span'); icon.className = 'summary-part-icon-glyph'; icon.textContent = ({cpu:'▦',motherboard:'▤',ram:'▥',gpu:'▧',storage:'▰',case:'▣',cooler:'❄',psu:'ϟ'})[slot] || '•'; target.append(icon); }
+}
+function mapCatalogToBuilder(products) {
+  const active = (products || []).filter(product => product && product.status === 'active' && product.categoryId);
+  builderCatalogProducts = active;
+  const category = id => active.filter(product => product.categoryId === id);
+  const oldFamilyList = legacyBuilderData.families;
+  Object.keys(processorFamilies).forEach(key => delete processorFamilies[key]);
+  const cpuGroups = new Map();
+  category('cpu').forEach(product => {
+    const brandKey = normalizeBuilderText(product.brand).includes('intel') ? 'intel' : normalizeBuilderText(product.brand).includes('amd') ? 'amd' : '';
+    const familyName = product.attributes?.family || (() => {
+      const text = `${product.name || ''} ${product.model || ''}`;
+      return text.match(/Core\s+Ultra\s+[3579]/i)?.[0] || text.match(/Core\s+i[3579]/i)?.[0] || text.match(/Ryzen\s+[3579]/i)?.[0] || '';
+    })();
+    const socket = canonicalSocket(product.attributes?.socket);
+    if (!brandKey || !familyName || !socket) return;
+    const groupKey = `${brandKey}|${familyName}|${socket}`;
+    if (!cpuGroups.has(groupKey)) cpuGroups.set(groupKey, { brandKey, familyName, socket, products: [] });
+    cpuGroups.get(groupKey).products.push(product);
+  });
+  cpuGroups.forEach(group => {
+    const groupModels = group.products.map(product => normalizeBuilderText(product.model || product.name));
+    const old = oldFamilyList.find(item => item.socket === group.socket && (normalizeBuilderText(item.name) === normalizeBuilderText(group.familyName) || item.models?.some(model => groupModels.includes(normalizeBuilderText(model)))));
+    const id = old?.id || slugBuilderValue(`${group.familyName}-${group.socket}`);
+    const family = { id, name: group.familyName, note: group.brandKey === 'intel' ? 'Intel masaüstü işlemciler' : 'AMD masaüstü işlemciler', generation: `${group.familyName} · ${group.socket}`, socket: group.socket, models: group.products.map(product => product.model || product.name), products: group.products };
+    processorFamilies[group.brandKey] ||= [];
+    processorFamilies[group.brandKey].push(family);
+  });
+
+  Object.keys(motherboardsBySocket).forEach(key => delete motherboardsBySocket[key]);
+  category('motherboard').forEach(product => {
+    const a = product.attributes || {}; const socket = canonicalSocket(a.socket); if (!socket) return;
+    const legacy = findLegacyItem(legacyBuilderData.motherboards, product);
+    const item = { id: legacy?.id || product.id, name: product.name, chipset: a.chipset || 'Yonga seti bilgisi yok', memory: a.memory_type || '', form: a.form_factor || '', socket, url: product.source_url || legacy?.url || '', _catalogProduct: product };
+    motherboardsBySocket[socket] ||= []; motherboardsBySocket[socket].push(item);
+  });
+
+  Object.keys(ramKitsByType).forEach(key => delete ramKitsByType[key]);
+  category('ram').forEach(product => {
+    const a = product.attributes || {}; if (!a.memory_type) return;
+    const capacity = Number(a.capacity_gb) || 0;
+    const spec = [a.memory_type, a.speed_mts ? `${a.speed_mts} MT/s` : '', a.cas_latency || ''].filter(Boolean).join(' · ') || 'Bellek özellikleri katalogda';
+    const legacy = findLegacyItem(legacyBuilderData.ram, product, ['name', 'code']);
+    const item = { id: legacy?.id || product.id, name: product.name, capacity, spec, code: a.model_code || product.sku || product.model || '', brand: product.brand || '', memory: a.memory_type, url: product.source_url || legacy?.url || '', _catalogProduct: product };
+    ramKitsByType[a.memory_type] ||= []; ramKitsByType[a.memory_type].push(item);
+  });
+
+  Object.keys(graphicsCards).forEach(key => delete graphicsCards[key]);
+  category('gpu').forEach(product => {
+    const a = product.attributes || {}; const chip = String(a.gpu_chip || product.name || '').toLocaleLowerCase('tr-TR');
+    const brandKey = chip.includes('nvidia') || chip.includes('geforce') ? 'NVIDIA' : chip.includes('amd') || chip.includes('radeon') ? 'AMD' : '';
+    if (!brandKey) return;
+    const legacy = findLegacyItem(legacyBuilderData.gpu, product);
+    const item = { id: legacy?.id || product.id, name: product.name, series: a.series || product.model || '', psuMin: Number(a.recommended_psu_w) || legacy?.psuMin || 0, brand: product.brand || '', _catalogProduct: product };
+    graphicsCards[brandKey] ||= []; graphicsCards[brandKey].push(item);
+  });
+
+  Object.keys(storageProducts).forEach(key => delete storageProducts[key]);
+  category('disk').forEach(product => {
+    const a = product.attributes || {}; const type = String(a.drive_type || '').toLocaleLowerCase('tr-TR');
+    const key = type.includes('nvme') || String(a.interface || '').toLowerCase().includes('nvme') ? 'nvme' : type.includes('hdd') ? 'hdd' : 'sata';
+    const capacity = Number(a.capacity_gb) ? (Number(a.capacity_gb) >= 1000 ? `${Number(a.capacity_gb) / 1000} TB` : `${a.capacity_gb} GB`) : '';
+    const spec = [a.drive_type || '', a.interface || ''].filter(Boolean).join(' · ') || 'Depolama özellikleri katalogda';
+    const legacy = findLegacyItem(legacyBuilderData.storage, product, ['name', 'code']);
+    const item = { id: legacy?.id || product.id, name: product.name, spec, capacity, code: a.model_code || product.sku || product.model || '', url: product.source_url || legacy?.url || '', _catalogProduct: product };
+    storageProducts[key] ||= []; storageProducts[key].push(item);
+  });
+
+  pcCases.splice(0, pcCases.length, ...category('case').map(product => {
+    const a = product.attributes || {};
+    const legacy = findLegacyItem(legacyBuilderData.cases, product);
+    return { id: legacy?.id || product.id, name: product.name, supports: String(a.board_support || '').split(/[,;|/]+/).map(value => value.trim()).filter(Boolean), gpu: Number(a.gpu_clearance_mm) || 0, cooler: Number(a.cpu_cooler_clearance_mm) || 0, psu: Number(a.psu_clearance_mm) || 0, radiators: String(a.radiator_support || '').split(/[,;|/]+/).map(Number).filter(Number.isFinite).length ? String(a.radiator_support).split(/[,;|/]+/).map(Number).filter(Number.isFinite) : (legacy?.radiators || []), note: a.form_factor || legacy?.note || 'Kasa', url: product.source_url || legacy?.url || '', _catalogProduct: product };
+  }));
+  cpuCoolers.splice(0, cpuCoolers.length, ...category('cooling').map(product => {
+    const a = product.attributes || {};
+    const legacy = findLegacyItem(legacyBuilderData.coolers, product);
+    return { id: legacy?.id || product.id, name: product.name, type: a.cooler_type || 'Soğutucu', height: Number(a.height_mm) || legacy?.height || 0, radiator: Number(a.radiator_mm) || legacy?.radiator || 0, sockets: String(a.socket_support || '').split(/[,;|/]+/).map(canonicalSocket).filter(Boolean), spec: [a.height_mm ? `${a.height_mm} mm` : '', a.radiator_mm ? `${a.radiator_mm} mm radyatör` : ''].filter(Boolean).join(' · ') || legacy?.spec || product.description || '', url: product.source_url || legacy?.url || '', _catalogProduct: product };
+  }));
+  powerSupplies.splice(0, powerSupplies.length, ...category('psu').map(product => {
+    const a = product.attributes || {};
+    const legacy = findLegacyItem(legacyBuilderData.psus, product);
+    return { id: legacy?.id || product.id, name: product.name, watts: Number(a.power_w) || 0, length: Number(a.length_mm) || legacy?.length || 0, spec: a.efficiency || legacy?.spec || product.description || 'Güç kaynağı', url: product.source_url || legacy?.url || '', _catalogProduct: product };
+  }));
+}
+async function loadBuilderCatalog() {
+  let products = null;
+  if (syncClient) {
+    try {
+      const { data, error } = await syncClient.from('catalog_products').select('id,slug,category_id,name,description,brand,model,sku,image_path,price,currency,stock,status,sort_order,search_terms,attributes').eq('status', 'active').order('sort_order');
+      if (!error && Array.isArray(data)) {
+        products = data.map(row => ({ id: row.id, slug: row.slug, categoryId: row.category_id, name: row.name, description: row.description, brand: row.brand, model: row.model, sku: row.sku, image: row.image_path || '', price: row.price === null ? null : Number(row.price), currency: row.currency || 'TRY', stock: row.stock, status: row.status, sortOrder: row.sort_order, searchTerms: row.search_terms || [], attributes: row.attributes || {} }));
+        builderCatalogSource = 'supabase';
+      }
+    } catch (error) { console.warn('Canlı ürün kataloğu yüklenemedi; yerel katalog kullanılacak.', error); }
+  }
+  if (products === null) {
+    try {
+      const response = await fetch('assets/data/builder-products.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Yerel bileşen kataloğu yüklenemedi.');
+      const data = await response.json(); products = Array.isArray(data.products) ? data.products : [];
+      builderCatalogSource = 'local';
+    } catch (error) { console.error('Sistem toplama kataloğu yüklenemedi:', error); products = []; }
+  }
+  mapCatalogToBuilder(products);
+  if (typeof updateStage === 'function') updateStage();
+  const sourceNote = document.getElementById('builderMessage');
+  if (sourceNote) sourceNote.textContent = builderCatalogSource === 'supabase' ? `${builderCatalogProducts.length} aktif ürün yönetim panelindeki canlı katalogdan yüklendi.` : `${builderCatalogProducts.length} ürün yerel yedek katalogdan yüklendi; canlı yönetim kataloğu bağlantısı kurulamadı.`;
+  if (syncClient && builderCatalogSource === 'supabase' && !window.__tezcanBuilderCatalogRealtime) {
+    try {
+      syncClient.channel('builder-catalog-live').on('postgres_changes', { event: '*', schema: 'public', table: 'catalog_products' }, () => loadBuilderCatalog()).subscribe();
+      window.__tezcanBuilderCatalogRealtime = true;
+    } catch (error) { console.warn('Katalog canlı güncelleme kanalı başlatılamadı:', error); }
+  }
+}
+
 const storageKey = 'tezcan-system-builder-cpu-v1';
 const brandStep = document.getElementById('brandStep');
 const familyStep = document.getElementById('familyStep');
@@ -451,6 +631,10 @@ if (window.supabase?.createClient && accountConfig.url && accountConfig.publisha
 function getFamily() {
   return (processorFamilies[selection.brand] || []).find(family => family.id === selection.family) || null;
 }
+function getCpuCatalogProduct() {
+  const family = getFamily();
+  return family?.products?.find(product => normalizeBuilderText(product.model || product.name) === normalizeBuilderText(selection.model)) || null;
+}
 function getMotherboard() {
   const family = getFamily();
   const boards = family ? motherboardsBySocket[family.socket] || [] : [];
@@ -492,7 +676,7 @@ function getPowerSupply() {
 }
 function modelLabel(family, model) {
   return selection.brand === 'intel'
-    ? family.id.startsWith('ultra') ? `Intel ${family.name} ${model}` : `Intel Core ${model}`
+    ? family.name.toLocaleLowerCase('tr-TR').includes('ultra') ? `Intel ${family.name} ${model}` : `Intel Core ${model}`
     : `AMD ${family.name} ${model}`;
 }
 function saveSelection() {
@@ -554,7 +738,7 @@ function showStage(stage) {
     : stage === 'family'
       ? 'Seçtiğin markanın işlemci ailesini belirle.'
       : stage === 'model'
-        ? 'Resmi model adını seç; fiyat ve stok bilgisi kataloğa eklendiğinde bağlanacak.'
+        ? 'Katalogdaki ürün fotoğrafı, fiyatı ve stok bilgisiyle işlemci modelini seç.'
         : stage === 'motherboard' ? 'Seçtiğin işlemcinin soketine uyan anakart modelleri gösteriliyor.' : stage === 'ram' ? 'Seçtiğin anakartın desteklediği bellek türü ve gerçek kit modelleri listeleniyor.' : stage === 'gpu' ? 'NVIDIA GeForce ve AMD Radeon modelleri arasından seç.' : stage === 'storage' ? 'NVMe SSD, SATA SSD veya HDD türünü ve modelini seç.' : stage === 'case' ? 'Anakart boyutuna uyan kasa seçeneklerini karşılaştır.' : stage === 'cooler' ? 'İşlemci soketin ve kasanın ölçülerine uyan soğutucuları karşılaştır.' : stage === 'psu' ? 'Ekran kartının güç gereksinimini ve kasanın PSU boşluğunu karşılayan ürünleri seç.' : 'Bileşenlerini, ön uyumluluk sonuçlarını ve kontrol edilmesi gereken noktaları incele.';
   document.getElementById('selectionEyebrow').textContent = stage === 'brand' ? 'ADIM 1 · İŞLEMCİ MARKASI' : stage === 'family' ? 'ADIM 1 · İŞLEMCİ AİLESİ' : stage === 'model' ? 'ADIM 1 · İŞLEMCİ MODELİ' : stage === 'motherboard' ? 'ADIM 2 · ANAKART' : stage === 'ram' ? 'ADIM 3 · BELLEK (RAM)' : stage === 'gpu' ? 'ADIM 4 · EKRAN KARTI' : stage === 'storage' ? 'ADIM 5 · DEPOLAMA' : stage === 'case' ? 'ADIM 6 · KASA' : stage === 'cooler' ? 'ADIM 7 · İŞLEMCİ SOĞUTUCU' : stage === 'psu' ? 'ADIM 8 · GÜÇ KAYNAĞI' : 'TAMAMLANDI · SİSTEM ÖZETİ';
   const cpuButton = document.getElementById('cpuStepButton');
@@ -680,6 +864,16 @@ function updateSummary() {
   document.getElementById('summaryPsu').textContent = psu ? `${psu.name} · ${psu.watts} W` : 'Sonraki adım';
   document.getElementById('summaryPsuDetail').textContent = psu ? `${psu.spec} · ${psu.length} mm` : 'Kasayı seç';
   document.getElementById('editPsu').hidden = !psu;
+  const cpuProduct = getCpuCatalogProduct();
+  const visualProducts = { cpu: cpuProduct, motherboard: board?._catalogProduct, ram: ram?._catalogProduct, gpu: gpu?._catalogProduct, storage: storage?._catalogProduct, case: selectedCase?._catalogProduct, cooler: cooler?._catalogProduct, psu: psu?._catalogProduct };
+  const selectedProducts = Object.values(visualProducts).filter(Boolean);
+  Object.entries(visualProducts).forEach(([slot, product]) => setSummaryVisual(slot, product || null));
+  const pricedProducts = selectedProducts.filter(product => product.price !== null && product.price !== undefined && Number.isFinite(Number(product.price)));
+  const missingPrices = selectedProducts.length - pricedProducts.length;
+  const totalPrice = pricedProducts.reduce((sum, product) => sum + Number(product.price), 0);
+  const priceText = selectedProducts.length ? new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(totalPrice) + (missingPrices ? ` · ${missingPrices} ürünün fiyatı eksik` : '') : 'Ürün seçilmedi';
+  const compactPrice = document.querySelector('.summary-price strong'); if (compactPrice) compactPrice.textContent = priceText;
+  const fullPrice = document.querySelector('.summary-total-card strong'); if (fullPrice) fullPrice.textContent = priceText;
   const completed = Number(hasModel) + Number(Boolean(board)) + Number(Boolean(ram)) + Number(Boolean(gpu)) + Number(Boolean(storage)) + Number(Boolean(selectedCase)) + Number(Boolean(cooler)) + Number(Boolean(psu));
   document.getElementById('progressCount').innerHTML = `${completed} <small>/ 8</small>`;
   document.getElementById('stepCount').textContent = `${completed} / 8`;
@@ -698,19 +892,20 @@ function renderSystemSummary() {
   const cooler = getCpuCooler();
   const psu = getPowerSupply();
   const rows = [
-    ['cpu', 'İşlemci', document.getElementById('summaryCpu').textContent, document.getElementById('summaryCpuDetail').textContent],
-    ['motherboard', 'Anakart', board?.name || 'Seçim gerekli', board ? `${board.chipset} · ${board.socket} · ${board.memory} · ${board.form}` : ''],
-    ['ram', 'Bellek (RAM)', ram?.name || 'Seçim gerekli', ram ? `${ram.capacity} GB · ${ram.spec} · ${ram.code}` : ''],
-    ['gpu', 'Ekran kartı', gpu?.name || 'Seçim gerekli', gpu ? `${gpu.series} · sistem güç önerisi ${gpu.psuMin} W` : ''],
-    ['storage', 'Depolama', storage?.name || 'Seçim gerekli', storage ? `${storage.capacity} · ${storage.spec} · ${storage.code}` : ''],
-    ['case', 'Kasa', selectedCase?.name || 'Seçim gerekli', selectedCase ? `${board.form} · GPU ${selectedCase.gpu} mm · CPU soğutucu ${selectedCase.cooler} mm · PSU ${selectedCase.psu} mm` : ''],
-    ['cooler', 'İşlemci soğutucu', cooler?.name || 'Seçim gerekli', cooler ? `${cooler.type} · ${cooler.spec} · ${family.socket}` : ''],
-    ['psu', 'Güç kaynağı', psu?.name || 'Seçim gerekli', psu ? `${psu.watts} W · ${psu.spec} · uzunluk ${psu.length} mm` : '']
+    ['cpu', 'İşlemci', document.getElementById('summaryCpu').textContent, document.getElementById('summaryCpuDetail').textContent, getCpuCatalogProduct()],
+    ['motherboard', 'Anakart', board?.name || 'Seçim gerekli', board ? `${board.chipset} · ${board.socket} · ${board.memory} · ${board.form}` : '', board?._catalogProduct],
+    ['ram', 'Bellek (RAM)', ram?.name || 'Seçim gerekli', ram ? `${ram.capacity} GB · ${ram.spec} · ${ram.code}` : '', ram?._catalogProduct],
+    ['gpu', 'Ekran kartı', gpu?.name || 'Seçim gerekli', gpu ? `${gpu.series} · sistem güç önerisi ${gpu.psuMin} W` : '', gpu?._catalogProduct],
+    ['storage', 'Depolama', storage?.name || 'Seçim gerekli', storage ? `${storage.capacity} · ${storage.spec} · ${storage.code}` : '', storage?._catalogProduct],
+    ['case', 'Kasa', selectedCase?.name || 'Seçim gerekli', selectedCase ? `${board.form} · GPU ${selectedCase.gpu} mm · CPU soğutucu ${selectedCase.cooler} mm · PSU ${selectedCase.psu} mm` : '', selectedCase?._catalogProduct],
+    ['cooler', 'İşlemci soğutucu', cooler?.name || 'Seçim gerekli', cooler ? `${cooler.type} · ${cooler.spec} · ${family.socket}` : '', cooler?._catalogProduct],
+    ['psu', 'Güç kaynağı', psu?.name || 'Seçim gerekli', psu ? `${psu.watts} W · ${psu.spec} · uzunluk ${psu.length} mm` : '', psu?._catalogProduct]
   ];
   const fullSummary = document.getElementById('fullSystemSummary');
-  fullSummary.replaceChildren(...rows.map(([id, label, name, detail]) => {
+  fullSummary.replaceChildren(...rows.map(([id, label, name, detail, product]) => {
     const row = document.createElement('article');
     row.className = 'full-summary-row';
+    if (product) row.append(productVisual(product, true));
     const copy = document.createElement('div'); copy.className = 'full-summary-copy';
     const eyebrow = document.createElement('span'); eyebrow.textContent = label;
     const value = document.createElement('strong'); value.textContent = name;
@@ -722,7 +917,8 @@ function renderSystemSummary() {
   }));
 
   const socketOk = Boolean(family && board && family.socket === board.socket);
-  const ramOk = Boolean(board && ram && board.memory === (ram.id.includes('ddr4') ? 'DDR4' : 'DDR5'));
+  const ramMemoryType = ram?._catalogProduct?.attributes?.memory_type || ram?.memory || '';
+  const ramOk = Boolean(board && ram && ramMemoryType && board.memory === ramMemoryType);
   const boardCaseOk = Boolean(board && selectedCase && selectedCase.supports.includes(board.form));
   const coolerSocketOk = Boolean(family && cooler && cooler.sockets.includes(family.socket));
   const coolerCaseOk = Boolean(selectedCase && cooler && (cooler.radiator ? selectedCase.radiators.includes(cooler.radiator) : cooler.height <= selectedCase.cooler));
@@ -839,8 +1035,11 @@ function renderModels() {
     button.setAttribute('aria-pressed', String(selection.model === model));
     const name = document.createElement('strong'); name.textContent = modelLabel(family, model);
     const detail = document.createElement('span'); detail.textContent = `${family.generation} · Üretici model adı`;
-    const chip = document.createElement('span'); chip.className = 'model-chip'; chip.textContent = selection.brand === 'intel' ? family.id.startsWith('ultra') ? 'Intel Core Ultra' : 'Intel Core' : 'AMD Ryzen';
+    const chip = document.createElement('span'); chip.className = 'model-chip'; chip.textContent = selection.brand === 'intel' ? family.name.toLocaleLowerCase('tr-TR').includes('ultra') ? 'Intel Core Ultra' : 'Intel Core' : 'AMD Ryzen';
+    const catalogProduct = family.products?.find(product => normalizeBuilderText(product.model || product.name) === normalizeBuilderText(model));
+    if (catalogProduct) { button.append(productVisual(catalogProduct)); button.disabled = catalogProduct.stock === 0; }
     button.append(name, detail, chip);
+    if (catalogProduct) appendProductPrice(button, catalogProduct);
     return button;
   }));
   configurePicker(modelChoices, matches.map(model => ({ name: modelLabel(family, model) })), { brand: null, series: null, limit: 8 });
@@ -868,7 +1067,9 @@ function renderMotherboards() {
     const specs = document.createElement('span'); specs.className = 'motherboard-specs';
     specs.textContent = `${board.chipset} · ${board.socket}`;
     const note = document.createElement('span'); note.className = 'motherboard-note'; note.textContent = board.note || 'Bu anakart soketi seçtiğin işlemci ailesiyle eşleşiyor.';
+    if (board._catalogProduct) { button.append(productVisual(board._catalogProduct)); button.disabled = board._catalogProduct.stock === 0; }
     button.append(heading, badges, specs, note);
+    if (board._catalogProduct) appendProductPrice(button, board._catalogProduct);
     article.append(button);
     if (board.url) { const source = document.createElement('a'); source.className = 'board-source'; source.href = board.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Üretici özellikleri ↗'; article.append(source); }
     return article;
@@ -902,7 +1103,9 @@ function renderRamKits() {
     const name = document.createElement('strong'); name.textContent = kit.name;
     const spec = document.createElement('span'); spec.className = 'ram-spec'; spec.textContent = kit.spec;
     const code = document.createElement('small'); code.textContent = `Ürün kodu: ${kit.code}`;
+    if (kit._catalogProduct) { button.append(productVisual(kit._catalogProduct)); button.disabled = kit._catalogProduct.stock === 0; }
     button.append(name, spec, code);
+    if (kit._catalogProduct) appendProductPrice(button, kit._catalogProduct);
     article.append(button);
     if (kit.url) { const source = document.createElement('a'); source.className = 'board-source'; source.href = kit.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Üretici ürün sayfası ↗'; article.append(source); }
     return article;
@@ -927,7 +1130,9 @@ function renderGraphicsCards() {
     const name = document.createElement('strong'); name.textContent = card.name;
     const series = document.createElement('span'); series.textContent = `${card.series} · üretici model ailesi`;
     const chip = document.createElement('span'); chip.className = 'model-chip'; chip.textContent = selection.gpuBrand;
+    if (card._catalogProduct) { button.append(productVisual(card._catalogProduct)); button.disabled = card._catalogProduct.stock === 0; }
     button.append(name, series, chip);
+    if (card._catalogProduct) appendProductPrice(button, card._catalogProduct);
     return button;
   }));
   configurePicker(gpuChoices, matches, { brand: card => card.brand || card.name.split(/\s+/)[0], series: card => (card.name.match(/(?:RTX|RX)\s?\d{4}(?:\s?Ti)?/i) || [card.series.split(' · ')[0]])[0], limit: 6, seriesLabel: 'Ekran kartı serisi' });
@@ -953,7 +1158,9 @@ function renderStorageProducts() {
     const name = document.createElement('strong'); name.textContent = product.name;
     const spec = document.createElement('span'); spec.textContent = product.spec;
     const chip = document.createElement('span'); chip.className = 'model-chip'; chip.textContent = `${product.capacity} · ${product.code}`;
+    if (product._catalogProduct) { button.append(productVisual(product._catalogProduct)); button.disabled = product._catalogProduct.stock === 0; }
     button.append(name, spec, chip);
+    if (product._catalogProduct) appendProductPrice(button, product._catalogProduct);
     article.append(button);
     if (product.url) { const source = document.createElement('a'); source.className = 'board-source'; source.href = product.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Üretici ürün bilgisi ↗'; article.append(source); }
     return article;
@@ -982,7 +1189,9 @@ function renderCases() {
     const tags = document.createElement('span'); tags.className = 'motherboard-badges';
     [`GPU ${item.gpu} mm`, `Soğutucu ${item.cooler} mm`, `PSU ${item.psu} mm`].forEach(label => { const tag = document.createElement('span'); tag.textContent = label; tags.append(tag); });
     const support = document.createElement('span'); support.className = 'case-note'; support.textContent = `Anakart desteği: ${item.supports.join(' · ')}`;
+    if (item._catalogProduct) { button.append(productVisual(item._catalogProduct)); button.disabled = item._catalogProduct.stock === 0; }
     button.append(name, note, tags, support);
+    if (item._catalogProduct) appendProductPrice(button, item._catalogProduct);
     const source = document.createElement('a'); source.className = 'board-source'; source.href = item.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Üretici özellikleri ↗';
     article.append(button, source);
     return article;
@@ -1001,7 +1210,9 @@ function renderCpuCoolers() {
     const name = document.createElement('strong'); name.textContent = item.name;
     const type = document.createElement('span'); type.className = 'cooler-type'; type.textContent = item.type;
     const spec = document.createElement('small'); spec.textContent = `${item.spec} · ${family.socket}`;
+    if (item._catalogProduct) { button.append(productVisual(item._catalogProduct)); button.disabled = item._catalogProduct.stock === 0; }
     button.append(name, type, spec);
+    if (item._catalogProduct) appendProductPrice(button, item._catalogProduct);
     const source = document.createElement('a'); source.className = 'board-source'; source.href = item.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Üretici özellikleri ↗';
     card.append(button, source); return card;
   }));
@@ -1028,7 +1239,9 @@ function renderPowerSupplies() {
     const name = document.createElement('strong'); name.className = 'psu-name'; name.textContent = item.name;
     const watts = document.createElement('span'); watts.className = 'psu-watts'; watts.textContent = `${item.watts} W · ${item.length} mm uzunluk`;
     const spec = document.createElement('span'); spec.className = 'psu-spec'; spec.textContent = item.spec;
+    if (item._catalogProduct) { button.append(productVisual(item._catalogProduct)); button.disabled = item._catalogProduct.stock === 0; }
     button.append(name, watts, spec);
+    if (item._catalogProduct) appendProductPrice(button, item._catalogProduct);
     const source = document.createElement('a'); source.className = 'board-source'; source.href = item.url; source.target = '_blank'; source.rel = 'noopener noreferrer'; source.textContent = 'Üretici özellikleri ↗';
     article.append(button, source);
     return article;
@@ -1278,4 +1491,4 @@ systemTabs.addEventListener('click', event => {
   const button = event.target.closest('[data-system-id]');
   if (button) switchSystem(button.dataset.systemId);
 });
-updateStage();
+loadBuilderCatalog();
