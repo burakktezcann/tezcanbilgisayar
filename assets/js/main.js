@@ -196,6 +196,14 @@ function sortCatalogItems(items){
 }
 function renderCatalog(){
   const products=catalog.products.filter(product=>product.status==='active');
+  const hasBestsellers=products.some(product=>product.isBestseller);
+  const hasCampaigns=products.some(product=>product.isCampaign);
+  if(document.body.dataset.page==='home'){
+    // Seçili sekmenin içeriği yoksa, içeriği olan sekmeye geç.
+    if(featureMode==='bestseller'&&!hasBestsellers&&hasCampaigns)featureMode='campaign';
+    else if(featureMode==='campaign'&&!hasCampaigns&&hasBestsellers)featureMode='bestseller';
+    featureTabs.forEach(tab=>{const active=tab.dataset.featureMode===featureMode;tab.classList.toggle('is-active',active);tab.setAttribute('aria-pressed',String(active));});
+  }
   const homeProducts=document.body.dataset.page==='home'?products.filter(product=>featureMode==='campaign'?product.isCampaign:product.isBestseller):products;
   const visibleProducts=selectedProductCategories.length
     ?homeProducts.filter(product=>selectedProductCategories.includes(product.categoryId))
@@ -225,6 +233,13 @@ function renderCatalog(){
   compareIds=compareIds.filter(id=>catalogProductIds.has(id)).slice(0,4);
   saveCompare();
   saveQuote();
+  if(document.body.dataset.page==='home'){
+    const showcaseTabs=document.getElementById('showcaseTabs');
+    const showcaseNote=document.getElementById('showcaseNote');
+    // Sekmeler yalnızca her iki türde de ürün varsa görünür; hiç ürün yoksa sekmeler ve tekrar eden uyarı gizlenir.
+    if(showcaseTabs)showcaseTabs.hidden=!(hasBestsellers&&hasCampaigns);
+    if(showcaseNote)showcaseNote.hidden=!hasBestsellers&&!hasCampaigns;
+  }
   document.getElementById('productHeading').textContent=document.body.dataset.page==='home'?(featureMode==='campaign'?'Kampanyalı ürünler':'Çok satanlar'):(selectedProductLabel||'Bilgisayar Parçaları');
   productFilterStatus.textContent=selectedProductLabel?'Seçilen kategori: '+selectedProductLabel:(featureMode==='campaign'?'Kampanyalı ürünler':'Çok satanlar');
   renderCart();
@@ -300,7 +315,7 @@ function filterCards(){
   const emptyShowcase=document.body.dataset.page==='home'&&productCards.length===0;
   emptyState.hidden=!emptyCategory&&!emptySearch&&!emptyFavorites&&!emptyShowcase;
   emptyState.textContent=emptyShowcase
-    ?(featureMode==='campaign'?'Henüz kampanyalı ürün seçilmedi. Yönetim panelinden kampanya olarak işaretleyebilirsin.':'Çok satanlar vitrini henüz hazırlanıyor.')
+    ?(featureMode==='campaign'?'Şu anda kampanyalı ürün bulunmuyor.':'Öne çıkan ürünler katalog hazır olduğunda burada görünecek. Bu arada parça kataloğunu inceleyebilir veya sistemini toplamaya başlayabilirsin.')
     :emptyFavorites
     ?'Henüz favori ürünün yok. Beğendiğin ürünlerdeki kalp düğmesine dokunarak buraya ekleyebilirsin.'
     :emptyCategory
