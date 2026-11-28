@@ -1,0 +1,190 @@
+{
+  "source": "https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html",
+  "sourceName": "Tom's Hardware GPU Benchmarks Hierarchy",
+  "updated": "2026-11-18",
+  "method": "11 oyun rasterizasyon ve 8 oyun ışın izleme test paketinin geometrik ortalama FPS değerleri; yerel çözünürlük, upscaling/frame generation kapalı, yüksek/ultra karışık ayarlar.",
+  "gpu": {
+    "rtx5090": {
+      "label": "GeForce RTX 5090",
+      "raster": {
+        "1080p": 203.8,
+        "1440p": 167.3,
+        "2160p": 110.8
+      },
+      "rayTracing": {
+        "1080p": 125.7,
+        "1440p": 100.8,
+        "2160p": 64.1
+      }
+    },
+    "rtx5080": {
+      "label": "GeForce RTX 5080",
+      "raster": {
+        "1080p": 166.9,
+        "1440p": 128.3,
+        "2160p": 77.4
+      },
+      "rayTracing": {
+        "1080p": 98.3,
+        "1440p": 74.0,
+        "2160p": 42.1
+      }
+    },
+    "rtx5070ti": {
+      "label": "GeForce RTX 5070 Ti",
+      "raster": {
+        "1080p": 155.4,
+        "1440p": 116.8,
+        "2160p": 68.6
+      },
+      "rayTracing": {
+        "1080p": 90.4,
+        "1440p": 66.2,
+        "2160p": 36.7
+      }
+    },
+    "rx7900xtx": {
+      "label": "Radeon RX 7900 XTX",
+      "raster": {
+        "1080p": 161.5,
+        "1440p": 122.3,
+        "2160p": 70.6
+      },
+      "rayTracing": {
+        "1080p": 70.4,
+        "1440p": 50.5,
+        "2160p": 27.3
+      }
+    },
+    "rx9070xt": {
+      "label": "Radeon RX 9070 XT",
+      "raster": {
+        "1080p": 156.6,
+        "1440p": 116.5,
+        "2160p": 65.8
+      },
+      "rayTracing": {
+        "1080p": 77.8,
+        "1440p": 55.5,
+        "2160p": 30.1
+      }
+    },
+    "rx7900xt": {
+      "label": "Radeon RX 7900 XT",
+      "raster": {
+        "1080p": 145.4,
+        "1440p": 108.0,
+        "2160p": 59.8
+      },
+      "rayTracing": {
+        "1080p": 61.7,
+        "1440p": 43.5,
+        "2160p": 23.1
+      }
+    },
+    "rx9070": {
+      "label": "Radeon RX 9070",
+      "raster": {
+        "1080p": 140.9,
+        "1440p": 104.0,
+        "2160p": 57.7
+      },
+      "rayTracing": {
+        "1080p": 67.6,
+        "1440p": 47.6,
+        "2160p": 25.8
+      }
+    },
+    "rtx5070": {
+      "label": "GeForce RTX 5070",
+      "raster": {
+        "1080p": 132.6,
+        "1440p": 96.4,
+        "2160p": 54.3
+      },
+      "rayTracing": {
+        "1080p": 74.1,
+        "1440p": 51.5,
+        "2160p": 22.7
+      }
+    },
+    "rx9070gre": {
+      "label": "Radeon RX 9070 GRE",
+      "raster": {
+        "1080p": 120.6,
+        "1440p": 86.6,
+        "2160p": 46.3
+      },
+      "rayTracing": {
+        "1080p": 58.4,
+        "1440p": 37.3,
+        "2160p": 15.5
+      }
+    },
+    "rx7800xt": {
+      "label": "Radeon RX 7800 XT",
+      "raster": {
+        "1080p": 118.4,
+        "1440p": 84.7,
+        "2160p": 45.1
+      },
+      "rayTracing": {
+        "1080p": 48.4,
+        "1440p": 33.5,
+        "2160p": 15.1
+      }
+    },
+    "rtx5060ti16": {
+      "label": "GeForce RTX 5060 Ti 16GB",
+      "raster": {
+        "1080p": 105.2,
+        "1440p": 73.4,
+        "2160p": 40.2
+      },
+      "rayTracing": {
+        "1080p": 56.2,
+        "1440p": 38.9,
+        "2160p": 20.6
+      }
+    },
+    "rx7700xt": {
+      "label": "Radeon RX 7700 XT",
+      "raster": {
+        "1080p": 102.9,
+        "1440p": 72.7,
+        "2160p": 38.0
+      },
+      "rayTracing": {
+        "1080p": 41.6,
+        "1440p": 25.3,
+        "2160p": 9.8
+      }
+    },
+    "rtx5060": {
+      "label": "GeForce RTX 5060",
+      "raster": {
+        "1080p": 88.5,
+        "1440p": 59.8,
+        "2160p": 21.8
+      },
+      "rayTracing": {
+        "1080p": 40.9,
+        "1440p": 24.6,
+        "2160p": 6.8
+      }
+    },
+    "rtx5050": {
+      "label": "GeForce RTX 5050",
+      "raster": {
+        "1080p": 69.3,
+        "1440p": 45.2,
+        "2160p": 17.0
+      },
+      "rayTracing": {
+        "1080p": 31.2,
+        "1440p": 18.7,
+        "2160p": 6.2
+      }
+    }
+  }
+}

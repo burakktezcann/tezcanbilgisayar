@@ -6,7 +6,8 @@ window.PRODUCT_ATTRIBUTE_DEFINITIONS = {
     { key: 'cores', label: 'Çekirdek sayısı', type: 'number', min: 1, step: 1 },
     { key: 'threads', label: 'İş parçacığı', type: 'number', min: 1, step: 1 },
     { key: 'boost_ghz', label: 'En yüksek frekans', type: 'number', unit: 'GHz', min: 0, step: 0.1 },
-    { key: 'tdp_w', label: 'TDP', type: 'number', unit: 'W', min: 0, step: 1 }
+    { key: 'tdp_w', label: 'TDP', type: 'number', unit: 'W', min: 0, step: 1 },
+    { key: 'max_turbo_power_w', label: 'Azami turbo güç tüketimi', type: 'number', unit: 'W', min: 1, step: 1 }
   ] },
   motherboard: { title: 'Anakart özellikleri', fields: [
     { key: 'socket', label: 'İşlemci soketi', type: 'select', options: ['AM4', 'AM5', 'LGA1700', 'LGA1851', 'Diğer'] },
@@ -33,6 +34,7 @@ window.PRODUCT_ATTRIBUTE_DEFINITIONS = {
     { key: 'memory_type', label: 'Bellek türü', type: 'select', options: ['GDDR6', 'GDDR6X', 'GDDR7', 'Diğer'] },
     { key: 'length_mm', label: 'Kart uzunluğu', type: 'number', unit: 'mm', min: 1, step: 1 },
     { key: 'tdp_w', label: 'Güç tüketimi', type: 'number', unit: 'W', min: 1, step: 1 },
+    { key: 'board_power_w', label: 'Kart toplam güç tüketimi (TBP/TGP)', type: 'number', unit: 'W', min: 1, step: 1 },
     { key: 'recommended_psu_w', label: 'Önerilen PSU', type: 'number', unit: 'W', min: 1, step: 1 },
     { key: 'power_connector', label: 'Güç konektörü', type: 'text', placeholder: 'Örn. 2×8-pin, 12V-2x6' }
   ] },

@@ -41,7 +41,8 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i3"
+        "family": "Core i3",
+        "tdp_w": 60
       }
     },
     {
@@ -70,7 +71,8 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i3"
+        "family": "Core i3",
+        "tdp_w": 60
       }
     },
     {
@@ -99,7 +101,8 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i3"
+        "family": "Core i3",
+        "tdp_w": 60
       }
     },
     {
@@ -128,7 +131,8 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i3"
+        "family": "Core i3",
+        "tdp_w": 60
       }
     },
     {
@@ -157,7 +161,8 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i3"
+        "family": "Core i3",
+        "tdp_w": 60
       }
     },
     {
@@ -186,7 +191,8 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i3"
+        "family": "Core i3",
+        "tdp_w": 60
       }
     },
     {
@@ -215,7 +221,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 181
       }
     },
     {
@@ -244,7 +252,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 181
       }
     },
     {
@@ -273,7 +283,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 65,
+        "max_turbo_power_w": 154
       }
     },
     {
@@ -302,7 +314,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 65,
+        "max_turbo_power_w": 148
       }
     },
     {
@@ -331,7 +345,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 65,
+        "max_turbo_power_w": 148
       }
     },
     {
@@ -360,7 +376,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 181
       }
     },
     {
@@ -389,7 +407,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 181
       }
     },
     {
@@ -418,7 +438,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 65,
+        "max_turbo_power_w": 148
       }
     },
     {
@@ -447,7 +469,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 150
       }
     },
     {
@@ -476,7 +500,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i5"
+        "family": "Core i5",
+        "tdp_w": 65,
+        "max_turbo_power_w": 117
       }
     },
     {
@@ -505,7 +531,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i7"
+        "family": "Core i7",
+        "tdp_w": 125,
+        "max_turbo_power_w": 253
       }
     },
     {
@@ -534,7 +562,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i7"
+        "family": "Core i7",
+        "tdp_w": 125,
+        "max_turbo_power_w": 253
       }
     },
     {
@@ -563,7 +593,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i7"
+        "family": "Core i7",
+        "tdp_w": 65,
+        "max_turbo_power_w": 219
       }
     },
     {
@@ -592,7 +624,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i7"
+        "family": "Core i7",
+        "tdp_w": 125,
+        "max_turbo_power_w": 253
       }
     },
     {
@@ -621,7 +655,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i7"
+        "family": "Core i7",
+        "tdp_w": 125,
+        "max_turbo_power_w": 253
       }
     },
     {
@@ -650,7 +686,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i7"
+        "family": "Core i7",
+        "tdp_w": 125,
+        "max_turbo_power_w": 190
       }
     },
     {
@@ -679,7 +717,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i7"
+        "family": "Core i7",
+        "tdp_w": 65,
+        "max_turbo_power_w": 180
       }
     },
     {
@@ -708,7 +748,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i9"
+        "family": "Core i9",
+        "tdp_w": 125,
+        "max_turbo_power_w": 253
       }
     },
     {
@@ -737,7 +779,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i9"
+        "family": "Core i9",
+        "tdp_w": 125,
+        "max_turbo_power_w": 253
       }
     },
     {
@@ -766,7 +810,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i9"
+        "family": "Core i9",
+        "tdp_w": 65,
+        "max_turbo_power_w": 219
       }
     },
     {
@@ -795,7 +841,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i9"
+        "family": "Core i9",
+        "tdp_w": 125,
+        "max_turbo_power_w": 253
       }
     },
     {
@@ -824,7 +872,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i9"
+        "family": "Core i9",
+        "tdp_w": 125,
+        "max_turbo_power_w": 253
       }
     },
     {
@@ -853,7 +903,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i9"
+        "family": "Core i9",
+        "tdp_w": 125,
+        "max_turbo_power_w": 241
       }
     },
     {
@@ -882,7 +934,9 @@
       ],
       "attributes": {
         "socket": "LGA1700",
-        "family": "Core i9"
+        "family": "Core i9",
+        "tdp_w": 125,
+        "max_turbo_power_w": 241
       }
     },
     {
@@ -911,7 +965,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 5"
+        "family": "Core Ultra 5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 159
       }
     },
     {
@@ -940,7 +996,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 5"
+        "family": "Core Ultra 5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 159
       }
     },
     {
@@ -969,7 +1027,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 5"
+        "family": "Core Ultra 5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 159
       }
     },
     {
@@ -998,7 +1058,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 5"
+        "family": "Core Ultra 5",
+        "tdp_w": 125,
+        "max_turbo_power_w": 159
       }
     },
     {
@@ -1027,7 +1089,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 5"
+        "family": "Core Ultra 5",
+        "tdp_w": 65,
+        "max_turbo_power_w": 121
       }
     },
     {
@@ -1056,7 +1120,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 5"
+        "family": "Core Ultra 5",
+        "tdp_w": 65,
+        "max_turbo_power_w": 121
       }
     },
     {
@@ -1085,7 +1151,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 7"
+        "family": "Core Ultra 7",
+        "tdp_w": 125,
+        "max_turbo_power_w": 250
       }
     },
     {
@@ -1114,7 +1182,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 7"
+        "family": "Core Ultra 7",
+        "tdp_w": 125,
+        "max_turbo_power_w": 250
       }
     },
     {
@@ -1143,7 +1213,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 7"
+        "family": "Core Ultra 7",
+        "tdp_w": 125,
+        "max_turbo_power_w": 250
       }
     },
     {
@@ -1172,7 +1244,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 9"
+        "family": "Core Ultra 9",
+        "tdp_w": 125,
+        "max_turbo_power_w": 250
       }
     },
     {
@@ -1201,7 +1275,9 @@
       ],
       "attributes": {
         "socket": "LGA1851",
-        "family": "Core Ultra 9"
+        "family": "Core Ultra 9",
+        "tdp_w": 125,
+        "max_turbo_power_w": 250
       }
     },
     {
@@ -1230,7 +1306,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 5"
+        "family": "Ryzen 5",
+        "tdp_w": 65
       }
     },
     {
@@ -1259,7 +1336,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 5"
+        "family": "Ryzen 5",
+        "tdp_w": 65
       }
     },
     {
@@ -1288,7 +1366,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 5"
+        "family": "Ryzen 5",
+        "tdp_w": 65
       }
     },
     {
@@ -1317,7 +1396,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 5"
+        "family": "Ryzen 5",
+        "tdp_w": 65
       }
     },
     {
@@ -1346,7 +1426,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 5"
+        "family": "Ryzen 5",
+        "tdp_w": 65
       }
     },
     {
@@ -1375,7 +1456,9 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 7"
+        "family": "Ryzen 7",
+        "tdp_w": 120,
+        "max_turbo_power_w": 162
       }
     },
     {
@@ -1404,7 +1487,9 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 7"
+        "family": "Ryzen 7",
+        "tdp_w": 120,
+        "max_turbo_power_w": 162
       }
     },
     {
@@ -1433,7 +1518,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 7"
+        "family": "Ryzen 7",
+        "tdp_w": 65
       }
     },
     {
@@ -1462,7 +1548,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 7"
+        "family": "Ryzen 7",
+        "tdp_w": 65
       }
     },
     {
@@ -1491,7 +1578,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 7"
+        "family": "Ryzen 7",
+        "tdp_w": 65
       }
     },
     {
@@ -1520,7 +1608,9 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9"
+        "family": "Ryzen 9",
+        "tdp_w": 200,
+        "max_turbo_power_w": 270
       }
     },
     {
@@ -1549,7 +1639,9 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9"
+        "family": "Ryzen 9",
+        "tdp_w": 170,
+        "max_turbo_power_w": 230
       }
     },
     {
@@ -1578,7 +1670,9 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9"
+        "family": "Ryzen 9",
+        "tdp_w": 170,
+        "max_turbo_power_w": 230
       }
     },
     {
@@ -1607,7 +1701,9 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9"
+        "family": "Ryzen 9",
+        "tdp_w": 120,
+        "max_turbo_power_w": 230
       }
     },
     {
@@ -1636,7 +1732,9 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9"
+        "family": "Ryzen 9",
+        "tdp_w": 120,
+        "max_turbo_power_w": 162
       }
     },
     {
@@ -1665,7 +1763,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 5 · 7000 Serisi"
+        "family": "Ryzen 5 · 7000 Serisi",
+        "tdp_w": 105
       }
     },
     {
@@ -1694,7 +1793,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 5 · 7000 Serisi"
+        "family": "Ryzen 5 · 7000 Serisi",
+        "tdp_w": 65
       }
     },
     {
@@ -1723,7 +1823,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 7 · 7000 Serisi"
+        "family": "Ryzen 7 · 7000 Serisi",
+        "tdp_w": 120
       }
     },
     {
@@ -1752,7 +1853,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 7 · 7000 Serisi"
+        "family": "Ryzen 7 · 7000 Serisi",
+        "tdp_w": 105
       }
     },
     {
@@ -1781,7 +1883,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 7 · 7000 Serisi"
+        "family": "Ryzen 7 · 7000 Serisi",
+        "tdp_w": 65
       }
     },
     {
@@ -1810,7 +1913,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9 · 7000 Serisi"
+        "family": "Ryzen 9 · 7000 Serisi",
+        "tdp_w": 120
       }
     },
     {
@@ -1839,7 +1943,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9 · 7000 Serisi"
+        "family": "Ryzen 9 · 7000 Serisi",
+        "tdp_w": 170
       }
     },
     {
@@ -1868,7 +1973,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9 · 7000 Serisi"
+        "family": "Ryzen 9 · 7000 Serisi",
+        "tdp_w": 170
       }
     },
     {
@@ -1897,7 +2003,8 @@
       ],
       "attributes": {
         "socket": "AM5",
-        "family": "Ryzen 9 · 7000 Serisi"
+        "family": "Ryzen 9 · 7000 Serisi",
+        "tdp_w": 65
       }
     },
     {
@@ -2941,7 +3048,8 @@
       "attributes": {
         "gpu_chip": "NVIDIA GeForce RTX 5090",
         "series": "GeForce RTX 50 · Blackwell",
-        "recommended_psu_w": 1000
+        "recommended_psu_w": 1000,
+        "board_power_w": 575
       }
     },
     {
@@ -2971,7 +3079,8 @@
       "attributes": {
         "gpu_chip": "NVIDIA GeForce RTX 5080",
         "series": "GeForce RTX 50 · Blackwell",
-        "recommended_psu_w": 850
+        "recommended_psu_w": 850,
+        "board_power_w": 360
       }
     },
     {
@@ -3001,7 +3110,8 @@
       "attributes": {
         "gpu_chip": "NVIDIA GeForce RTX 5070 Ti",
         "series": "GeForce RTX 50 · Blackwell",
-        "recommended_psu_w": 750
+        "recommended_psu_w": 750,
+        "board_power_w": 300
       }
     },
     {
@@ -3031,7 +3141,8 @@
       "attributes": {
         "gpu_chip": "NVIDIA GeForce RTX 5070",
         "series": "GeForce RTX 50 · Blackwell",
-        "recommended_psu_w": 650
+        "recommended_psu_w": 650,
+        "board_power_w": 250
       }
     },
     {
@@ -3061,7 +3172,8 @@
       "attributes": {
         "gpu_chip": "NVIDIA GeForce RTX 5060 Ti",
         "series": "GeForce RTX 50 · Blackwell",
-        "recommended_psu_w": 600
+        "recommended_psu_w": 600,
+        "board_power_w": 180
       }
     },
     {
@@ -3091,7 +3203,8 @@
       "attributes": {
         "gpu_chip": "NVIDIA GeForce RTX 5060",
         "series": "GeForce RTX 50 · Blackwell",
-        "recommended_psu_w": 550
+        "recommended_psu_w": 550,
+        "board_power_w": 145
       }
     },
     {
@@ -3121,7 +3234,8 @@
       "attributes": {
         "gpu_chip": "NVIDIA GeForce RTX 5050",
         "series": "GeForce RTX 50 · Blackwell",
-        "recommended_psu_w": 550
+        "recommended_psu_w": 550,
+        "board_power_w": 130
       }
     },
     {
@@ -3151,7 +3265,8 @@
       "attributes": {
         "gpu_chip": "GIGABYTE GeForce RTX 5070 GAMING OC 12G",
         "series": "RTX 5070 · GDDR7 · 12 GB",
-        "recommended_psu_w": 750
+        "recommended_psu_w": 750,
+        "board_power_w": 250
       }
     },
     {
@@ -3181,7 +3296,8 @@
       "attributes": {
         "gpu_chip": "ASUS TUF Gaming GeForce RTX 5070 OC 12GB",
         "series": "RTX 5070 · GDDR7 · 12 GB",
-        "recommended_psu_w": 750
+        "recommended_psu_w": 750,
+        "board_power_w": 250
       }
     },
     {
@@ -3211,7 +3327,8 @@
       "attributes": {
         "gpu_chip": "MSI GeForce RTX 5070 12G VENTUS 3X OC",
         "series": "RTX 5070 · GDDR7 · 12 GB",
-        "recommended_psu_w": 650
+        "recommended_psu_w": 650,
+        "board_power_w": 250
       }
     },
     {
@@ -3241,7 +3358,8 @@
       "attributes": {
         "gpu_chip": "GIGABYTE GeForce RTX 5070 Ti GAMING OC 16G",
         "series": "RTX 5070 Ti · GDDR7 · 16 GB",
-        "recommended_psu_w": 750
+        "recommended_psu_w": 750,
+        "board_power_w": 300
       }
     },
     {
@@ -3271,7 +3389,8 @@
       "attributes": {
         "gpu_chip": "ASUS Prime GeForce RTX 5070 Ti OC 16GB",
         "series": "RTX 5070 Ti · GDDR7 · 16 GB",
-        "recommended_psu_w": 750
+        "recommended_psu_w": 750,
+        "board_power_w": 300
       }
     },
     {
@@ -3301,7 +3420,8 @@
       "attributes": {
         "gpu_chip": "MSI GeForce RTX 5060 Ti 16G VENTUS 2X OC PLUS",
         "series": "RTX 5060 Ti · GDDR7 · 16 GB",
-        "recommended_psu_w": 600
+        "recommended_psu_w": 600,
+        "board_power_w": 180
       }
     },
     {
@@ -3331,7 +3451,8 @@
       "attributes": {
         "gpu_chip": "AMD Radeon RX 9070 XT",
         "series": "Radeon RX 9000 · RDNA 4",
-        "recommended_psu_w": 750
+        "recommended_psu_w": 750,
+        "board_power_w": 304
       }
     },
     {
@@ -3361,7 +3482,8 @@
       "attributes": {
         "gpu_chip": "AMD Radeon RX 9070",
         "series": "Radeon RX 9000 · RDNA 4",
-        "recommended_psu_w": 650
+        "recommended_psu_w": 650,
+        "board_power_w": 220
       }
     },
     {
@@ -3391,7 +3513,8 @@
       "attributes": {
         "gpu_chip": "AMD Radeon RX 9070 GRE",
         "series": "Radeon RX 9000 · RDNA 4",
-        "recommended_psu_w": 750
+        "recommended_psu_w": 750,
+        "board_power_w": 220
       }
     },
     {
@@ -3421,7 +3544,8 @@
       "attributes": {
         "gpu_chip": "AMD Radeon RX 9060 XT",
         "series": "Radeon RX 9000 · RDNA 4",
-        "recommended_psu_w": 650
+        "recommended_psu_w": 650,
+        "board_power_w": 160
       }
     },
     {
@@ -3451,7 +3575,8 @@
       "attributes": {
         "gpu_chip": "AMD Radeon RX 7900 XTX",
         "series": "Radeon RX 7000 · RDNA 3",
-        "recommended_psu_w": 800
+        "recommended_psu_w": 800,
+        "board_power_w": 355
       }
     },
     {
@@ -3481,7 +3606,8 @@
       "attributes": {
         "gpu_chip": "AMD Radeon RX 7900 XT",
         "series": "Radeon RX 7000 · RDNA 3",
-        "recommended_psu_w": 750
+        "recommended_psu_w": 750,
+        "board_power_w": 315
       }
     },
     {
@@ -3511,7 +3637,8 @@
       "attributes": {
         "gpu_chip": "AMD Radeon RX 7800 XT",
         "series": "Radeon RX 7000 · RDNA 3",
-        "recommended_psu_w": 700
+        "recommended_psu_w": 700,
+        "board_power_w": 263
       }
     },
     {
@@ -3541,7 +3668,8 @@
       "attributes": {
         "gpu_chip": "AMD Radeon RX 7700 XT",
         "series": "Radeon RX 7000 · RDNA 3",
-        "recommended_psu_w": 700
+        "recommended_psu_w": 700,
+        "board_power_w": 245
       }
     },
     {
@@ -3571,7 +3699,8 @@
       "attributes": {
         "gpu_chip": "GIGABYTE Radeon RX 9070 XT GAMING OC 16G",
         "series": "RX 9070 XT · GDDR6 · 16 GB",
-        "recommended_psu_w": 850
+        "recommended_psu_w": 850,
+        "board_power_w": 304
       }
     },
     {
@@ -3601,7 +3730,8 @@
       "attributes": {
         "gpu_chip": "ASUS TUF Gaming Radeon RX 9070 XT OC 16GB",
         "series": "RX 9070 XT · GDDR6 · 16 GB",
-        "recommended_psu_w": 850
+        "recommended_psu_w": 850,
+        "board_power_w": 304
       }
     },
     {
@@ -3631,7 +3761,8 @@
       "attributes": {
         "gpu_chip": "ASUS Prime Radeon RX 9070 XT OC 16GB",
         "series": "RX 9070 XT · GDDR6 · 16 GB",
-        "recommended_psu_w": 850
+        "recommended_psu_w": 850,
+        "board_power_w": 304
       }
     },
     {

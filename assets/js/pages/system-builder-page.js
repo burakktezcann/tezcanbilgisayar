@@ -1005,6 +1005,175 @@ function updateSummary() {
   document.getElementById('progressBar').style.width = `${completed / 8 * 100}%`;
   saveSelection();
 }
+
+let gpuBenchmarkData = null;
+let gpuBenchmarkLoadStarted = false;
+
+const gpuBenchmarkMatchers = [
+  [/RTX\s*5090/i, 'rtx5090'],
+  [/RTX\s*5080/i, 'rtx5080'],
+  [/RTX\s*5070\s*Ti/i, 'rtx5070ti'],
+  [/RX\s*7900\s*XTX/i, 'rx7900xtx'],
+  [/RX\s*9070\s*XT/i, 'rx9070xt'],
+  [/RX\s*7900\s*XT/i, 'rx7900xt'],
+  [/RX\s*9070\s*GRE/i, 'rx9070gre'],
+  [/RX\s*9070(?!\s*(?:XT|GRE))/i, 'rx9070'],
+  [/RTX\s*5070(?!\s*Ti)/i, 'rtx5070'],
+  [/RX\s*7800\s*XT/i, 'rx7800xt'],
+  [/RTX\s*5060\s*Ti/i, 'rtx5060ti16'],
+  [/RX\s*7700\s*XT/i, 'rx7700xt'],
+  [/RTX\s*5060(?!\s*Ti)/i, 'rtx5060'],
+  [/RTX\s*5050/i, 'rtx5050']
+];
+
+function findGpuBenchmark(gpu) {
+  if (!gpu || !gpuBenchmarkData?.gpu) return null;
+  const label = `${gpu.name || ''} ${gpu.series || ''}`;
+  const match = gpuBenchmarkMatchers.find(([pattern]) => pattern.test(label));
+  if (!match) return null;
+  // The benchmark source tests the 16GB RTX 5060 Ti variant only.
+  if (match[1] === 'rtx5060ti16' && !/16\s*G(?:B)?/i.test(label)) return null;
+  return gpuBenchmarkData.gpu[match[1]] || null;
+}
+
+function loadGpuBenchmarkData() {
+  if (gpuBenchmarkData || gpuBenchmarkLoadStarted) return;
+  gpuBenchmarkLoadStarted = true;
+  fetch('assets/data/gpu-benchmarks-2026.json', { cache: 'no-store' })
+    .then(response => {
+      if (!response.ok) throw new Error(`GPU test verisi yüklenemedi (${response.status}).`);
+      return response.json();
+    })
+    .then(data => {
+      gpuBenchmarkData = data;
+      if (!document.getElementById('systemSummaryStep')?.hidden) renderGamingBenchmarkResult();
+    })
+    .catch(error => {
+      console.warn('Oyun benchmark verisi yüklenemedi:', error);
+      const target = document.getElementById('gamingBenchmarkResult');
+      if (target) target.textContent = 'Oyun test verisi şu anda yüklenemiyor. Sayfayı yenileyerek tekrar deneyebilirsin.';
+    });
+}
+
+function renderPowerEstimate(family, gpu, psu) {
+  const target = document.getElementById('powerEstimateContent');
+  if (!target) return;
+  const cpuProduct = getCpuCatalogProduct();
+  const cpuAttributes = cpuProduct?.attributes || {};
+  const gpuAttributes = gpu?._catalogProduct?.attributes || {};
+  const cpuPower = Number(cpuAttributes.max_turbo_power_w || cpuAttributes.tdp_w) || null;
+  const gpuPower = Number(gpuAttributes.board_power_w || gpuAttributes.tdp_w) || null;
+  const cpuLabel = cpuAttributes.max_turbo_power_w ? 'CPU azami güç' : 'CPU TDP';
+  const gpuLabel = gpuAttributes.board_power_w ? 'GPU kart gücü' : 'GPU TDP';
+
+  target.replaceChildren();
+  if (!family || !gpu) {
+    const note = document.createElement('p');
+    note.className = 'insight-muted';
+    note.textContent = 'İşlemci ve ekran kartı seçildiğinde güç hesabı gösterilir.';
+    target.append(note);
+    return;
+  }
+
+  if (cpuPower && gpuPower) {
+    // 75 W is an explicitly disclosed allowance for board, memory, storage and fans.
+    const platformAllowance = 75;
+    const estimatedLoad = cpuPower + gpuPower + platformAllowance;
+    const recommendedPsu = Math.ceil((estimatedLoad * 1.3) / 50) * 50;
+    const selectedPsuWatts = Number(psu?.watts) || 0;
+    const usage = selectedPsuWatts ? Math.min(100, Math.round((estimatedLoad / selectedPsuWatts) * 100)) : 0;
+    const metrics = document.createElement('div');
+    metrics.className = 'power-estimate-grid';
+    [
+      [cpuLabel, `${cpuPower} W`],
+      [gpuLabel, `${gpuPower} W`],
+      ['Diğer bileşen payı', `${platformAllowance} W`],
+      ['Tahmini sistem yükü', `${estimatedLoad} W`],
+      ['%30 paylı PSU hedefi', `${recommendedPsu} W`],
+      ['Seçili PSU', selectedPsuWatts ? `${selectedPsuWatts} W` : 'Seçilmedi']
+    ].forEach(([label, value]) => {
+      const metric = document.createElement('div'); metric.className = 'power-estimate-metric';
+      const caption = document.createElement('span'); caption.textContent = label;
+      const strong = document.createElement('strong'); strong.textContent = value;
+      metric.append(caption, strong); metrics.append(metric);
+    });
+    target.append(metrics);
+    if (selectedPsuWatts) {
+      const track = document.createElement('div'); track.className = 'power-estimate-track';
+      const fill = document.createElement('span');
+      fill.style.width = `${usage}%`;
+      if (selectedPsuWatts < estimatedLoad) fill.className = 'is-danger';
+      else if (selectedPsuWatts < recommendedPsu) fill.className = 'is-warning';
+      track.append(fill); target.append(track);
+      const status = document.createElement('p');
+      status.className = `power-estimate-status${selectedPsuWatts < estimatedLoad ? ' is-danger' : selectedPsuWatts < recommendedPsu ? ' is-warning' : ''}`;
+      status.textContent = selectedPsuWatts < estimatedLoad
+        ? `Seçili PSU tahmini ${estimatedLoad} W yükün altında. Daha yüksek kapasiteli güç kaynağı seç.`
+        : selectedPsuWatts < recommendedPsu
+          ? `PSU çalışabilir kapasite aralığında görünse de önerilen ${recommendedPsu} W hedefinin altında; daha fazla pay tercih edilir.`
+          : `Seçili PSU, yaklaşık ${recommendedPsu} W tasarım hedefini karşılıyor.`;
+      target.append(status);
+    }
+    const note = document.createElement('p'); note.className = 'power-estimate-missing';
+    note.textContent = 'Bu değer gerçek priz ölçümü değildir. CPU için azami turbo güç/TDP, GPU için kart gücü/TDP ve diğer bileşenler için 75 W varsayımı kullanılır; hız aşırtma ve özel ekran kartı modelleri sonucu değiştirebilir.';
+    target.append(note);
+  } else {
+    const missing = [];
+    if (!cpuPower) missing.push('İşlemci için TDP veya azami turbo güç (W)');
+    if (!gpuPower) missing.push('Ekran kartı için kart toplam gücü (TBP/TGP) veya TDP (W)');
+    const note = document.createElement('p'); note.className = 'power-estimate-missing';
+    note.textContent = `Hesap için yönetim panelinde şu teknik alanları doldur: ${missing.join(' ve ')}. Eksik değer tahmin edilerek uydurulmaz.`;
+    target.append(note);
+    if (gpu?.psuMin) {
+      const rec = document.createElement('p'); rec.className = 'insight-muted';
+      rec.textContent = `Ekran kartı üreticisinin referans sistem için önerdiği PSU kapasitesi: ${gpu.psuMin} W. Bu değer sistemin ölçülmüş tüketimi değildir.`;
+      target.append(rec);
+    }
+  }
+}
+
+function renderGamingBenchmarkResult() {
+  const target = document.getElementById('gamingBenchmarkResult');
+  if (!target) return;
+  const gpu = getGraphicsCard();
+  target.replaceChildren();
+  if (!gpuBenchmarkData) {
+    const note = document.createElement('p'); note.className = 'insight-muted'; note.textContent = 'GPU test verisi yükleniyor…';
+    target.append(note); loadGpuBenchmarkData(); return;
+  }
+  const benchmark = findGpuBenchmark(gpu);
+  if (!benchmark) {
+    const note = document.createElement('p'); note.className = 'insight-muted';
+    note.textContent = gpu ? 'Bu ekran kartı modeli için doğrulanmış karşılaştırmalı test kaydı bulunmuyor. Yakın modelden FPS değeri türetilmedi.' : 'Ekran kartı seçildiğinde desteklenen modellerin test sonuçları burada gösterilir.';
+    target.append(note); return;
+  }
+  const mode = document.getElementById('gamingBenchmarkMode')?.value || 'raster';
+  const scores = benchmark[mode];
+  if (!scores) {
+    const note = document.createElement('p'); note.className = 'insight-muted'; note.textContent = 'Bu GPU için seçilen test türünde veri bulunmuyor.';
+    target.append(note); return;
+  }
+  const grid = document.createElement('div'); grid.className = 'benchmark-fps-grid';
+  [['1080p','1080p'],['1440p','1440p'],['4K','2160p']].forEach(([label,key]) => {
+    const card = document.createElement('div'); card.className = 'benchmark-fps-card';
+    const resolution = document.createElement('span'); resolution.textContent = label;
+    const value = document.createElement('strong'); value.textContent = `${Number(scores[key]).toFixed(1)}`;
+    const unit = document.createElement('small'); unit.textContent = 'FPS · geometrik ortalama';
+    card.append(resolution, value, unit); grid.append(card);
+  });
+  target.append(grid);
+  const source = document.createElement('p'); source.className = 'benchmark-source';
+  source.textContent = `${benchmark.label} · ${gpuBenchmarkData.sourceName} · güncelleme ${gpuBenchmarkData.updated}. `;
+  const link = document.createElement('a'); link.href = gpuBenchmarkData.source; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Test metodolojisi ve tam tablo';
+  source.append(link); target.append(source);
+}
+
+function renderPerformanceInsights(family, gpu, psu) {
+  renderPowerEstimate(family, gpu, psu);
+  loadGpuBenchmarkData();
+  renderGamingBenchmarkResult();
+}
+
 function renderSystemSummary() {
   const family = getFamily();
   const board = getMotherboard();
@@ -1066,6 +1235,7 @@ function renderSystemSummary() {
     if (!summary) { summary = document.createElement('p'); summary.className = 'compatibility-summary'; compatibilityHeading.append(summary); }
     summary.textContent = `${counts.compatible || 0} uyumlu · ${counts.warning || 0} uyarı · ${counts.incompatible || 0} uyumsuz · ${counts.unknown || 0} doğrulanamayan kontrol`;
   }
+  renderPerformanceInsights(family, gpu, psu);
 }
 function showFamilies() {
   const list = processorFamilies[selection.brand] || [];
@@ -1604,6 +1774,7 @@ document.getElementById('editPsu').addEventListener('click', () => {
   showStage('psu'); renderPowerSupplies();
 });
 document.getElementById('printSystemSummary').addEventListener('click', () => window.print());
+document.getElementById('gamingBenchmarkMode')?.addEventListener('change', renderGamingBenchmarkResult);
 document.getElementById('editBuildFromSummary').addEventListener('click', () => {
   showStage('model'); renderModels();
 });

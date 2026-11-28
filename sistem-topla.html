@@ -142,6 +142,38 @@
 <div class="full-summary-heading"><div><span class="section-eyebrow">SİSTEM ÖZETİ</span><h3>Seçtiğin parçalar</h3></div><button class="print-summary-button" id="printSystemSummary" type="button"><span aria-hidden="true">▤</span> Yazdır / PDF kaydet</button></div>
 <div class="full-summary-list" id="fullSystemSummary"></div>
 <section aria-labelledby="compatibilityTitle" class="compatibility-panel"><div class="compatibility-heading"><span class="section-eyebrow">ÖN KONTROL</span><h3 id="compatibilityTitle">Uyumluluk durumu</h3></div><div class="compatibility-list" id="fullCompatibilityList"></div></section>
+
+<section class="builder-insights" aria-label="Sistem güç ve oyun performansı analizleri">
+  <article class="builder-insight-card power-estimator-card">
+    <div class="builder-insight-heading">
+      <span class="section-eyebrow">GÜÇ ANALİZİ</span>
+      <h3>Güç tüketimi ve PSU payı</h3>
+      <p>Seçtiğin işlemci ve ekran kartının katalog güç verileriyle yaklaşık sistem yükü hesaplanır.</p>
+    </div>
+    <div id="powerEstimateContent" aria-live="polite">
+      <p class="insight-muted">Güç verileri kontrol ediliyor…</p>
+    </div>
+  </article>
+  <article class="builder-insight-card gaming-estimator-card">
+    <div class="builder-insight-heading">
+      <span class="section-eyebrow">OYUN PERFORMANSI</span>
+      <h3>Grafik kartı FPS referansı</h3>
+      <p>Bağımsız test laboratuvarının oyun paketi sonuçları; seçtiğin GPU için referans performansı gösterir.</p>
+    </div>
+    <label class="benchmark-mode-control">
+      <span>Test türü</span>
+      <select id="gamingBenchmarkMode">
+        <option value="raster">Rasterizasyon (RT kapalı)</option>
+        <option value="rayTracing">Işın izleme (RT açık)</option>
+      </select>
+    </label>
+    <div id="gamingBenchmarkResult" aria-live="polite">
+      <p class="insight-muted">Ekran kartı test verisi yükleniyor…</p>
+    </div>
+    <p class="benchmark-disclaimer">FPS değerleri seçilen GPU'nun referans test sistemindeki ortalamasıdır; oyun, sürücü, grafik ayarı ve işlemciye göre gerçek sonuç değişir. Partner kartların fabrika hız aşırtması ayrıca ölçülmemiştir.</p>
+  </article>
+</section>
+
 <div class="summary-total-card"><div><span>Toplam sistem fiyatı</span><strong>Ürün seçilmedi</strong></div><small>Fiyat ve stok bilgileri yönetim panelindeki ürün kataloğundan alınır. Fiyatı girilmemiş ürünler ayrıca belirtilir.</small></div>
 <div class="summary-actions"><button class="back-choice" id="editBuildFromSummary" type="button">← Parçaları düzenle</button><a href="index.html">Mağazaya dön</a></div>
 <p class="summary-disclaimer">Bu özet ön uyumluluk kontrolüdür. Ekran kartı üretici modelinin ölçüleri, bağlantıları ve anakartın güncel CPU/RAM destek listesi satın almadan önce ayrıca doğrulanmalıdır.</p>

@@ -192,3 +192,36 @@
 .builder-product-stock{display:inline-block;margin-top:2px;color:#64748b;font-size:.58rem;font-weight:700}
 .builder-product-stock.is-out{color:#b42318}
 .model-card:disabled,.motherboard-choice:disabled,.ram-choice:disabled,.case-choice:disabled,.cooler-choice:disabled,.psu-choice:disabled{cursor:not-allowed;opacity:.55}
+
+
+/* Power and gaming performance insight cards */
+.builder-insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.builder-insight-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.builder-insight-heading{margin-bottom:13px}
+.builder-insight-heading h3{margin:4px 0 5px;font-size:.9rem;line-height:1.35}
+.builder-insight-heading p,.insight-muted{margin:0;color:#718097;font-size:.65rem;line-height:1.55}
+.power-estimate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.power-estimate-metric{padding:10px;border-radius:9px;background:#f5f7fb}
+.power-estimate-metric span{display:block;color:#718097;font-size:.59rem}
+.power-estimate-metric strong{display:block;margin-top:4px;color:#17243a;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.power-estimate-track{height:9px;margin:12px 0 7px;overflow:hidden;border-radius:99px;background:#e9edf4}
+.power-estimate-track>span{display:block;height:100%;border-radius:inherit;background:#16845f;transition:width .2s ease}
+.power-estimate-track>span.is-warning{background:#d18b22}
+.power-estimate-track>span.is-danger{background:#c43d48}
+.power-estimate-status{margin:7px 0 0;padding:8px 10px;border-radius:8px;background:#f2f7f4;color:#27634b;font-size:.63rem;line-height:1.45}
+.power-estimate-status.is-warning{background:#fff8e9;color:#855b16}
+.power-estimate-status.is-danger{background:#fff0f0;color:#a52e3a}
+.power-estimate-missing{margin-top:8px;padding:9px 10px;border-radius:8px;background:#f4f6f9;color:#66748a;font-size:.62rem;line-height:1.5}
+.benchmark-mode-control{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.benchmark-mode-control span{color:#64738a;font-size:.63rem;font-weight:700}
+.benchmark-mode-control select{max-width:65%;min-height:34px;padding:5px 9px;border:1px solid #dce3ed;border-radius:8px;background:#fff;color:#24334b;font-size:.63rem}
+.benchmark-fps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.benchmark-fps-card{padding:10px 7px;border:1px solid #e7ebf2;border-radius:9px;background:#f8f9fc;text-align:center}
+.benchmark-fps-card span{display:block;color:#718097;font-size:.59rem;font-weight:700}
+.benchmark-fps-card strong{display:block;margin-top:4px;color:#17243a;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.benchmark-fps-card small{display:block;margin-top:2px;color:#8490a2;font-size:.52rem}
+.benchmark-source{margin:9px 0 0;color:#7b8799;font-size:.57rem;line-height:1.45}
+.benchmark-source a{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.benchmark-disclaimer{margin:9px 0 0;color:#7b8799;font-size:.57rem;line-height:1.5}
+@media(max-width:760px){.builder-insights{grid-template-columns:1fr}.builder-insight-card{padding:13px}}
+@media print{.builder-insights{break-inside:avoid}.benchmark-mode-control select{border:0;padding:0}}
